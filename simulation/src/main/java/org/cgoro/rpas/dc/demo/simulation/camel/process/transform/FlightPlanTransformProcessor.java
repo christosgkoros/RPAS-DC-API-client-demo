@@ -5,14 +5,13 @@ import io.swagger.model.AircraftPlan;
 import io.swagger.model.WayPoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.math.NumberUtils;
 import org.cgoro.rpas.dc.demo.simulation.beans.FlightPlanBean;
-import org.cgoro.rpas.dc.demo.simulation.model.csv.AisData;
+import org.cgoro.rpas.dc.demo.simulation.common.Constants;
+import org.cgoro.rpas.dc.demo.simulation.common.Util;
+import org.cgoro.rpas.dc.demo.simulation.model.csv.Measurement;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.time.Instant;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -24,33 +23,42 @@ public class FlightPlanTransformProcessor implements Processor {
 
     @Override
     public void process(Exchange exchange) throws Exception {
-        List<AisData> aisDataList = (List<AisData>) exchange.getIn().getBody();
-        AircraftPlan flightPlan = transformToFlightPlan(aisDataList);
+        List<Measurement> measurementList = (List<Measurement>) exchange.getIn().getBody();
+        AircraftPlan flightPlan = transformToFlightPlan(measurementList);
         exchange.getOut().setBody(flightPlan);
     }
 
-    private AircraftPlan transformToFlightPlan(List<AisData> aisDataList) {
+    private AircraftPlan transformToFlightPlan(List<Measurement> measurementList) {
 
         List<WayPoint> wayPoints = new LinkedList<>();
-        List<AisData> aisDataListFiltered = new LinkedList<>();
-        for (int i = 0; i < aisDataList.size(); i++ ) {
-            AisData aisData = aisDataList.get(i);
-            if (NumberUtils.isNumber(aisData.getLatitude()) && NumberUtils.isNumber(aisData.getLongitude())) {
-                WayPoint wayPoint = new WayPoint();
-                wayPoint.setAltitude(20.10f);//TODO: where to define this?
-                wayPoint.setLatitude(Float.valueOf(aisData.getLatitude()));
-                wayPoint.setLongitude(Float.valueOf(aisData.getLongitude()));
-                wayPoint.setDescription("A description");
-                wayPoint.setId(i);
-                wayPoints.add(wayPoint);
-                aisDataListFiltered.add(aisData);
-            }
+
+        List<Integer> waypointIndexes = defineWaypointIndexes(measurementList.size());
+        for( Integer i : waypointIndexes){
+            Measurement measurement = measurementList.get(i);
+            WayPoint wayPoint = new WayPoint();
+            wayPoint.setAltitude(Constants.ALTITUDE);//TODO: telemetry data
+            wayPoint.setLatitude(measurement.getLatitude());
+            wayPoint.setLongitude(measurement.getLongitude());
+            wayPoint.setDescription("A description " + i);
+            wayPoint.setId(i);
+            wayPoints.add(wayPoint);
         }
-        flightPlanBean.setAisDataList(aisDataListFiltered);
+
         AircraftPlan aircraftPlan = new AircraftPlan();
         aircraftPlan.setActivated("true");
-        aircraftPlan.setTimestamp(Instant.now().toEpochMilli());
+        aircraftPlan.setTimestamp(Util.getMicroTimestamp());
         aircraftPlan.setWaypoints(wayPoints);
         return aircraftPlan;
+    }
+
+    private List<Integer> defineWaypointIndexes(int size) {
+        List<Integer> indexList = new LinkedList<>();
+        for (int i = 0; i < size; i=i+Constants.WAYPOINT_STEP) {
+            if (i != size-1) {
+                indexList.add(i);
+            }
+        }
+        indexList.add(size-1);
+        return indexList;
     }
 }
