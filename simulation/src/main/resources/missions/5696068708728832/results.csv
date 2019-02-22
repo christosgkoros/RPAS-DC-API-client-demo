@@ -1,0 +1,2 @@
+timestamp,flightid,shipname,MMSI,IMO,latitude,longitude,destination,operator,FSC,confidencelevel,flagstate,SECA,shipatberth,comment,navigationalstatus,SOG,COG,trueheading
+1542207747,5696068708728832,None,None,,,,None,Apostolis,0,3,None,,,,None,None,None,None
