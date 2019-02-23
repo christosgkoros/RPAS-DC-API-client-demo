@@ -14,6 +14,10 @@ public final class Constants {
 
     public static final Float HEADING = 311.1f;
 
+    public static final String AIS_MESSAGE_PAYLOAD = "!AIVDM,1,1,,B,177KQJ5000G?tO`K>RA1wUbN0TKH,0*5C";
+
+    public static final String AIS_MESSAGES = "aismessages";
+
     private Constants() {
     }
 }
