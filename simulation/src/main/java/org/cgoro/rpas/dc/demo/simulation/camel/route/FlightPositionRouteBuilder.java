@@ -1,7 +1,5 @@
 package org.cgoro.rpas.dc.demo.simulation.camel.route;
 
-import org.apache.camel.Exchange;
-import org.apache.camel.Processor;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
 import org.apache.camel.spring.SpringRouteBuilder;
 import org.cgoro.rpas.dc.demo.simulation.beans.FlightPlanBean;
@@ -21,13 +19,11 @@ public class FlightPositionRouteBuilder extends SpringRouteBuilder {
     @Override
     public void configure() throws Exception {
 
-        from("quartz://flightPositionPoller?cron=* * * * * ? *")
-                .process(new Processor() {
-                    @Override
-                    public void process(Exchange exchange) throws Exception {
-                        if (flightPlanBean.isInitialized()) {
-                            exchange.getOut().setHeader("flightPlanBeanIsInitialized", true);
-                        }
+        //from("quartz://flightPositionPoller?cron=* * * * * ? *")
+        from("direct://flightPosition")
+                .process(exchange -> {
+                    if (flightPlanBean.isInitialized()) {
+                        exchange.getOut().setHeader("flightPlanBeanIsInitialized", true);
                     }
                 })
                 .choice()
