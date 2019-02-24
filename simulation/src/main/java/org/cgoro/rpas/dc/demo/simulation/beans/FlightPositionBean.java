@@ -1,5 +1,6 @@
 package org.cgoro.rpas.dc.demo.simulation.beans;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -10,6 +11,11 @@ public class FlightPositionBean {
     private Float altitude;
     private Float heading;
     private Float groundSpeed;
+
+    @Value(value = "${mission.distance.autonomy}")
+    private int distanceAutonomy;
+    @Value(value = "${mission.time.autonomy}")
+    private int timeAutonomy;
 
     public Float getGroundSpeed() {
         synchronized (this) {
@@ -71,12 +77,34 @@ public class FlightPositionBean {
         }
     }
 
+    public int getDistanceAutonomy() {
+        return distanceAutonomy;
+    }
+
+    public FlightPositionBean setDistanceAutonomy(int distanceAutonomy) {
+        this.distanceAutonomy = distanceAutonomy;
+        return this;
+    }
+
+    public int getTimeAutonomy() {
+        return timeAutonomy;
+    }
+
+    public FlightPositionBean setTimeAutonomy(int timeAutonomy) {
+        this.timeAutonomy = timeAutonomy;
+        return this;
+    }
+
     @Override
     public String toString() {
         return "FlightPositionBean{" +
                 "longitude=" + longitude +
                 ", latitude=" + latitude +
                 ", altitude=" + altitude +
+                ", heading=" + heading +
+                ", groundSpeed=" + groundSpeed +
+                ", distanceAutonomy=" + distanceAutonomy +
+                ", timeAutonomy=" + timeAutonomy +
                 '}';
     }
 }

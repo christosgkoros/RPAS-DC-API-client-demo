@@ -10,7 +10,8 @@ public final class Constants {
 
     public static final float ALTITUDE = 20.10f;
 
-    public static final Float GROUND_SPEED = 20.1f;
+    // m/s
+    public static final Float GROUND_SPEED = 20f;
 
     public static final Float HEADING = 311.1f;
 

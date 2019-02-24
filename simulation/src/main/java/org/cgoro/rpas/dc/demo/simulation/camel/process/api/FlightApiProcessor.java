@@ -26,6 +26,9 @@ public class FlightApiProcessor implements Processor {
     FlightApi flightApi;
 
     @Autowired
+    FlightApi flightPositionApi;
+
+    @Autowired
     FlightPlanBean flightPlanBean;
 
     @Override
@@ -38,7 +41,7 @@ public class FlightApiProcessor implements Processor {
             if (operation.equals("pushAircraftPlannedPath")) {
                 response = flightApi.pushAircraftPlannedPath((AircraftPlan) flightObject);
             } else if (operation.equals("pushAircraftPosition")) {
-                response = flightApi.pushAircraftPosition((AircraftPosition) flightObject);
+                response = flightPositionApi.pushAircraftPosition((AircraftPosition) flightObject);
             } else {
                 throw new InvalidApiOperationException();
             }

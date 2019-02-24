@@ -7,6 +7,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.cgoro.rpas.dc.demo.simulation.beans.FlightPlanBean;
+import org.cgoro.rpas.dc.demo.simulation.common.Constants;
 import org.cgoro.rpas.dc.demo.simulation.common.Util;
 import org.cgoro.rpas.dc.demo.simulation.model.csv.AisData;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,10 +37,10 @@ public class FlightPlanTransformProcessor implements Processor {
             AisData aisData = aisDataList.get(i);
             if (NumberUtils.isNumber(aisData.getLatitude()) && NumberUtils.isNumber(aisData.getLongitude())) {
                 WayPoint wayPoint = new WayPoint();
-                wayPoint.setAltitude(20.10f);//TODO: telemetry data
+                wayPoint.setAltitude(Constants.ALTITUDE);//TODO: telemetry data
                 wayPoint.setLatitude(Float.valueOf(aisData.getLatitude()));
                 wayPoint.setLongitude(Float.valueOf(aisData.getLongitude()));
-                wayPoint.setDescription("A description");
+                wayPoint.setDescription("A description for" + i);
                 wayPoint.setId(i);
                 wayPoints.add(wayPoint);
                 aisDataListFiltered.add(aisData);

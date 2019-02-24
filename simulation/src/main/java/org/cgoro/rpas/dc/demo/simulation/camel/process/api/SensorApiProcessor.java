@@ -25,6 +25,9 @@ public class SensorApiProcessor implements Processor {
     @Autowired
     SensorsApi sensorsApi;
 
+    @Autowired
+    SensorsApi sensorsMeasurementApi;
+
     @Override
     public void process(Exchange exchange) throws Exception {
         Object sensorObject = exchange.getIn().getBody();
@@ -33,7 +36,7 @@ public class SensorApiProcessor implements Processor {
         HttpSuccessAIS response;
         try {
             if (operation.equals("pushGasMeasurements")) {
-                response = sensorsApi.pushGasMeasurements((Gasmeasurement) sensorObject);
+                response = sensorsMeasurementApi.pushGasMeasurements((Gasmeasurement) sensorObject);
             } else if (operation.equals("pushAIS")) {
                 response = sensorsApi.pushAIS((String) sensorObject);
             } else if (operation.equals("pushStatus")) {

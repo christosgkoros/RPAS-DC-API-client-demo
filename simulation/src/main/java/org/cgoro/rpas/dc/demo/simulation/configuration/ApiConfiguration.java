@@ -8,6 +8,7 @@ import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
 import org.apache.cxf.jaxrs.client.WebClient;
 import org.apache.cxf.jaxrs.provider.FormEncodingProvider;
 import org.apache.cxf.jaxrs.provider.MultipartProvider;
+import org.apache.cxf.transports.http.configuration.HTTPClientPolicy;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -62,6 +63,16 @@ public class ApiConfiguration {
     }
 
     @Bean
+    FlightApi flightPositionApi() {
+        FlightApi api = JAXRSClientFactory.create(baseAddress, FlightApi.class, providers);
+        Client client = WebClient.client(api);
+        client.header("Authorization", "Bearer " + token);
+        HTTPClientPolicy clientConfig = WebClient.getConfig(api).getHttpConduit().getClient();
+        clientConfig.setReceiveTimeout(1000);
+        return api;
+    }
+
+    @Bean
     ReportsApi reportsApi() {
         ReportsApi api =  JAXRSClientFactory.create(baseAddress, ReportsApi.class, providers);
         Client client = WebClient.client(api);
@@ -74,8 +85,19 @@ public class ApiConfiguration {
         SensorsApi api = JAXRSClientFactory.create(baseAddress, SensorsApi.class, providers);
         Client client = WebClient.client(api);
         client.header("Authorization", "Bearer " + token);
+        HTTPClientPolicy clientConfig = WebClient.getConfig(api).getHttpConduit().getClient();
+        clientConfig.setReceiveTimeout(1000);
         return api;
     }
+
+    @Bean
+    public SensorsApi sensorsMeasurementApi() {
+        SensorsApi api = JAXRSClientFactory.create(baseAddress, SensorsApi.class, providers);
+        Client client = WebClient.client(api);
+        client.header("Authorization", "Bearer " + token);
+        return api;
+    }
+
 
     @Bean
     StatusApi statusApi() {

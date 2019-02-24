@@ -1,0 +1,48 @@
+package org.cgoro.rpas.dc.demo.simulation.camel.route;
+
+import org.apache.camel.Exchange;
+import org.apache.camel.component.cxf.common.message.CxfConstants;
+import org.apache.camel.spring.SpringRouteBuilder;
+import org.cgoro.rpas.dc.demo.simulation.beans.FlightPositionBean;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+@Component
+public class AircraftAutonomyStatusRouteBuilder extends SpringRouteBuilder {
+
+    private static final String AIRCRAFT_AUTONOMY_STATUS_CRON = "20 * * * * ? *";
+
+    @Autowired
+    FlightPositionBean flightPositionBean;
+
+
+    @Override
+    public void configure() throws Exception {
+
+        from("quartz://aircraftAutonomyStatusPoller?cron=" + AIRCRAFT_AUTONOMY_STATUS_CRON)
+                .process(this::updateAutonomyStatus)
+                .to("aircraftAutonomyStatusTransformProcessor")
+                .setHeader(CxfConstants.OPERATION_NAME, constant("pushAircrafAutonomy"))
+                .to("statusApiProcessor");
+
+    }
+
+    private void updateAutonomyStatus(Exchange exchange) {
+        updateDistanceAutononyAfterOneMinute(flightPositionBean.getGroundSpeed());
+        updateTimeAutonomyAfterOneMinute();
+    }
+
+    //TODO: this does not take groundSpeed variance into account but let's say it is stable for teh duration of a minute
+    //TODO: these should probably be somewhere else
+    //ground speed is m/s
+    private void updateDistanceAutononyAfterOneMinute(Float groundSpeed) {
+        float distanceMeters = groundSpeed * 60;
+        int currentAutonomy = flightPositionBean.getDistanceAutonomy();
+        flightPositionBean.setDistanceAutonomy(currentAutonomy - Math.round(distanceMeters));
+    }
+
+    private void updateTimeAutonomyAfterOneMinute() {
+        int currentTimeAutonomy = flightPositionBean.getTimeAutonomy();
+        flightPositionBean.setTimeAutonomy(--currentTimeAutonomy);
+    }
+}
