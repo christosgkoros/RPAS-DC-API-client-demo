@@ -6,6 +6,8 @@ import org.cgoro.rpas.dc.demo.simulation.common.Constants;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
+
 @Component
 public class AisMessagesRouteBuilder extends SpringRouteBuilder {
 
@@ -13,6 +15,8 @@ public class AisMessagesRouteBuilder extends SpringRouteBuilder {
     private String missionId;
     @Value(value = "${mission.folder}")
     private String missionsFolder;
+    @Value(value = "${mission.ais.messages.emission.cron}")
+    private String aisMessagesCron;
 
     @Override
     public void configure() throws Exception {
@@ -23,10 +27,8 @@ public class AisMessagesRouteBuilder extends SpringRouteBuilder {
         //            AisMessage ais = exchange.getIn().getBody();
         //            exchange.getOut().setBody(ais.getMessage());
         //         })
-        from("quartz://aisMessagesPoller?cron=* 1/5 * * * ? *")
-                .process(exchange -> {
-                    exchange.getOut().setBody(Constants.AIS_MESSAGE_PAYLOAD);
-                })
+        from("quartz://aisMessagesPoller?cron=" + aisMessagesCron)
+                .process(exchange -> exchange.getOut().setBody(String.format(Constants.AIS_MESSAGE_PAYLOAD, String.valueOf(Instant.now().getEpochSecond()))))
                 .setHeader(CxfConstants.OPERATION_NAME, constant("pushAIS"))
                 .to("sensorApiProcessor");
 

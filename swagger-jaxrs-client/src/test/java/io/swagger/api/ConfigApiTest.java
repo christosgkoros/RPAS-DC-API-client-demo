@@ -25,33 +25,23 @@
 
 package io.swagger.api;
 
-import io.swagger.model.HttpError;
+import com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider;
 import io.swagger.model.MissionInfo;
 import io.swagger.model.TokenSuccess;
 import org.apache.cxf.helpers.IOUtils;
+import org.apache.cxf.jaxrs.client.ClientConfiguration;
+import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
+import org.apache.cxf.jaxrs.client.WebClient;
 import org.apache.cxf.jaxrs.provider.FormEncodingProvider;
-import org.junit.Test;
 import org.junit.Before;
-import static org.junit.Assert.*;
+import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.MultivaluedMap;
-import javax.ws.rs.core.Response;
-import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
-import org.apache.cxf.jaxrs.client.ClientConfiguration;
-import org.apache.cxf.jaxrs.client.WebClient;
-
-
-import com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 
 
@@ -69,7 +59,7 @@ public class ConfigApiTest {
     private ConfigApi api;
 
     private static final String token = "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJwb3J0cyI6W1siSVIiLCI2MDM0Il0sWyJFTyIsIjYwMzMiXV0sImV4cCI6MTU1MDY2MDY0MiwicGF0aCI6Ii9mdHBfZGF0YS9kYXRhL0RlcGxveW1lbnRfQUxUVVNfTU9ENi9NaXNzaW9uXzEyMzQ1IiwidG9waWNzIjpbImFpc19wb3NfdmlkZW8iLCJmb290cHJpbnQiLCJzdWxwaHVyX3ZpZGVvIiwiYWlzX3N0YXRpYyIsImZsaWdodHBhdGgiLCJiYW5kd2l0aCIsInBheWxvYWQiLCJmbGlnaHRfcGxhbl92aWRlbyIsInRpbWVzdGFtcCIsImZvb3RwcmludF92aWRlbyIsInRhcmdldCIsInNlbnNvciIsImdlb21ldHJ5X3ZpZGVvIiwidmlkZW8iLCJlcGlyYl92aWRlbyJdLCJpZCI6ODIsImxvZ2luIjoiYWx0dXNfbGdjc18xIiwibWlzc2lvbl9pZCI6NjkyfQ.JNp2MaFjdUgoYBiPNjgWix72smFRzryZrGi7a42nQ5bCQh_1TsL_UyG2UxKuRvbLjYd9bVYZ7IZHXxdB5CxxKg";
-    
+
     @Before
     public void setup() {
         JacksonJsonProvider provider = new JacksonJsonProvider();
@@ -77,12 +67,12 @@ public class ConfigApiTest {
         List providers = new ArrayList();
         providers.add(provider);
         providers.add(formEncodingProvider);
-        
-        //api = JAXRSClientFactory.create("http://localhost:8080/rtapi/v0", ConfigApi.class, providers);
-        api = JAXRSClientFactory.create("https://rpas-qo.cls.fr/rtapi/v0", ConfigApi.class, providers);
+
+        api = JAXRSClientFactory.create("http://localhost:8080/rtapi/v0", ConfigApi.class, providers);
+        //api = JAXRSClientFactory.create("https://rpas-qo.cls.fr/rtapi/v0", ConfigApi.class, providers);
         org.apache.cxf.jaxrs.client.Client client = WebClient.client(api);
         client.header("Authorization", "Bearer "+token);
-        
+
         ClientConfiguration config = WebClient.getConfig(client);
 
     }

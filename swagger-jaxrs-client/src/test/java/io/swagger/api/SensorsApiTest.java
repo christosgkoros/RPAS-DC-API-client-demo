@@ -26,34 +26,28 @@
 package io.swagger.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider;
 import io.swagger.model.EPIRBMessage;
-import java.io.File;
 import io.swagger.model.Gasmeasurement;
-import io.swagger.model.HttpError;
-import io.swagger.model.HttpSuccess;
 import io.swagger.model.HttpSuccessAIS;
 import io.swagger.model.SensorsStatus;
 import org.apache.cxf.helpers.IOUtils;
+import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
+import org.apache.cxf.jaxrs.client.WebClient;
 import org.apache.cxf.jaxrs.ext.multipart.Attachment;
 import org.apache.cxf.jaxrs.ext.multipart.MultipartBody;
-import org.junit.Test;
 import org.junit.Before;
-import static org.junit.Assert.*;
+import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
-import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
-import org.apache.cxf.jaxrs.client.ClientConfiguration;
-import org.apache.cxf.jaxrs.client.WebClient;
-
-
-import com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.Assert.assertNotNull;
 
 
 /**
@@ -79,8 +73,8 @@ public class SensorsApiTest {
         List providers = new ArrayList();
         providers.add(provider);
         
-        //api = JAXRSClientFactory.create("http://localhost:8080/rtapi/v0", SensorsApi.class, providers);
-        api = JAXRSClientFactory.create("https://rpas-qo.cls.fr/rtapi/v0", SensorsApi.class, providers);
+        api = JAXRSClientFactory.create("http://localhost:8080/rtapi/v0", SensorsApi.class, providers);
+        //api = JAXRSClientFactory.create("https://rpas-qo.cls.fr/rtapi/v0", SensorsApi.class, providers);
         org.apache.cxf.jaxrs.client.Client client = WebClient.client(api);
         client.header("Authorization", "Bearer "+token);
 

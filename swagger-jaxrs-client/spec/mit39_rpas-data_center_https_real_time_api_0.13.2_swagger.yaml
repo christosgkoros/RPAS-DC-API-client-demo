@@ -1,0 +1,1566 @@
+swagger: '2.0'
+info:
+  description: |
+    Introduction
+    ============
+
+    This specification describes the different webservices of the RPAS DC
+    real-time API which are made available to the SPs. This interface shall be
+    used to send additional RPAS mission data complementing the STANAG 4609
+    interface.
+
+    ![sequence diagram about use of real-time api](./mission_sequence.png
+    "Sequence diagram about use of real-time api")
+  version: 0.13.2
+  title: RPAS DataCenter HTTPS RealTime API
+  contact:
+    email: mgoacolou@groupcls.com
+  license:
+    name: Closed licence
+host: rpas-qo.cls.fr
+basePath: /rtapi/v0
+tags:
+  - name: sensors
+    description: |
+      The "sensors/*" webservices shall be used to send to the RPAS DC real time
+      data from non-video sensors installed on the RPAS : AIS, EPIRB, Live Gas
+      measurements and images.
+  - name: reports
+    description: |
+      The "reports/*" webservices shall be used to send annotations on
+      information of interest identified by the operator, such as: THETIS Ship
+      Emissions report, objects of interest of any kind (oil spill report, area
+      of interest, point of interest, mobile frequency detection, target, etc.).
+  - name: flight
+    description: |
+      The "flight/*" webservices shall be used to send data concerning the
+      trajectory of the rpas: flight plan or last position received (position).
+  - name: status
+    description: |
+      The "Status/*" webservices shall be used to exchange information
+      concerning the status of the communication between the RPAS and the LGCS
+      (aircraftcomm), and between the LGCS and the RPAS-DC (dcstreamstatus). In
+      addition, it can be used to provide information on the remaining autonomy
+      of the RPAS for the given mission (aircrafautonomy).
+  - name: config
+    description: >
+      The "config/*" webservices may be used by the Service Provider to access
+      all information
+
+      needed for the configuration of connection between the LGCS and the
+      RPAS-DC.
+schemes:
+  - https
+paths:
+  /sensors/status:
+    post:
+      tags:
+        - sensors
+      summary: 'Current status of RPAS sensors (EO, IR, Radar, AIS, EPIRB, etc...)'
+      description: |
+        The objective of this web service is to send information to the RPAS-DC
+        on the On/Off and transmission status of each sensor installed on the
+        RPAS. For instance, if a given sensor is Off it is expected that no data
+        shall be available on the RPAS-DC and no action is needed by the user.
+        In case the sensor is ON and no data is available, the user should
+        report it.
+
+        This message shall be sent at 1 minute rate.
+
+        The list of sensors loaded on the RPAS for a given mission is configured
+        in the RPAS-DC at the beginning of the mission and is accessible using
+        /config/missioninfo and/or through the web interface.
+      operationId: pushStatus
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: sensors_status
+          description: |
+            Status of all sensors loaded in RPAS (activated (T/F),
+            transmission ('Off', 'LGCS', 'RPAS_DC')).
+          required: true
+          schema:
+            $ref: '#/definitions/SensorsStatus'
+      responses:
+        '200':
+          $ref: '#/responses/success'
+        '400':
+          $ref: '#/responses/error'
+        '401':
+          $ref: '#/responses/auth_error'
+        '403':
+          $ref: '#/responses/access_error'
+      security:
+        - jwt_auth: []
+
+  /sensors/ais:
+    post:
+      tags:
+        - sensors
+      summary: Push newly received AIS messages
+      description: |
+        The objective of this web service is to send in real time the AIS
+        messages received on board the RPAS during the mission. These messages
+        have to be sent with a maximum latency of one second, and in the NMEAv4
+        format with date in tag prefix (tag “c”, value: unix timestamp of the
+        reception of message). A set of messages can be sent in a single
+        request.
+
+        The NMEA AIS Message encoding is described in these standards:
+        
+          - [ITU-R M.1371-5](https://www.itu.int/dms_pubrec/itu-r/rec/m/R-REC-M.1371-5-201402-I!!PDF-E.pdf)
+            (annex 8)
+            
+          - NMEA 0183 (section 7 for tags and annex C.2.1 for payload encoding
+            in NMEA format)
+          
+
+        Another description of the AIVDM and NMEAv4 tags is available here (free
+        access):
+          - http://catb.org/gpsd/AIVDM.html
+      operationId: pushAIS
+      consumes:
+        - application/x-text-nmea-aivdm
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: ais_messages
+          description: |
+            AIS messages received by RPAS, one message per line, each message
+            MUST be timestamped with the 'c' NMEAv4 tag.
+          required: true
+          schema:
+            type: string
+            description: Plain text with one message per line
+            example: |
+              \c:1493210051*51\!AIVDM,1,1,,A,39NSFuU000wcQtJKcljqf5vF2000,0*22
+              \c:1493210051*51\!AIVDM,1,1,,B,13IPeI0P00wcO8HKclVHKwvH2875,0*09
+              \c:1493210051*51\!AIVDM,1,1,,A,13HOS7PP00wbvr0KWr@hSgvH0875,0*20
+      responses:
+        '200':
+          $ref: '#/responses/successAIS'
+        '400':
+          $ref: '#/responses/error'
+        '401':
+          $ref: '#/responses/auth_error'
+        '403':
+          $ref: '#/responses/access_error'
+      security:
+        - jwt_auth: []
+
+  /sensors/epirb:
+    post:
+      tags:
+        - sensors
+      summary: Push newly received EPIRB messages
+      description: >
+        The objective of this web service is to send in real time any EPIRB
+        alert received on the RPAS to the DC. These messages have to be sent
+        with a maximum latency of one second, in decoded form and if possible
+        with raw payload in base64 encoding. Raw payloads are described in the
+        [Cospas-Sarsat C/S T.001 - Issue 4] Annex A and B 
+        (http://cospas-sarsat.int/images/stories/SystemDocs/Current/CS-T001-MAY-2017.pdf).
+
+        The types of messages to be transmitted are: 
+        
+        - User-Location protocol (section A3.3.4) 
+        
+        - Standard-Location Protocols (section A3.3.5) 
+        
+        - National Location Protocols (section A3.3.6)
+        
+        
+        **The 121.5Mhz EPIRB beacon decoding will be described later.**
+      operationId: pushEPIRB
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: epirb_messages
+          description: |
+            Provide EPIRB message decoded in a json structure
+          required: true
+          schema:
+            $ref: '#/definitions/EPIRBMessage'
+      responses:
+        '200':
+          $ref: '#/responses/success'
+        '400':
+          $ref: '#/responses/error'
+        '401':
+          $ref: '#/responses/auth_error'
+        '403':
+          $ref: '#/responses/access_error'
+      security:
+        - jwt_auth: []
+
+  /sensors/gasmeasurements:
+    post:
+      tags:
+        - sensors
+      summary: Push a new set of gas measurements
+      description: |
+        For OP06/Lot2, a gas measurement sensor is installed onboard the RPAS.
+        This webservice shall be used to continuously push CO2, SO2, NO2, NO
+        measurements in realtime throughout the mission. Not to be confused
+        with the THETIS Ship Emissions report provided through
+        /reports/shipemissions which is sent once per ship measured.
+      operationId: pushGasMeasurements
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: gas_measurement
+          description: |
+            Set of gas measurements with precision time and sensor location
+          required: true
+          schema:
+            $ref: '#/definitions/Gasmeasurement'
+      responses:
+        '200':
+          $ref: '#/responses/success'
+        '400':
+          $ref: '#/responses/error'
+        '401':
+          $ref: '#/responses/auth_error'
+        '403':
+          $ref: '#/responses/access_error'
+      security:
+        - jwt_auth: []
+
+  /sensors/imagery:
+    post:
+      tags:
+        - sensors
+      summary: Push a new georeferenced image (GeoJPEG2000)
+      description: |
+        Images of interest (suspect vessel, oil spill, etc) taken during a
+        mission and which the RPAS Service Provider deems relevant to be shared
+        with a user, shall be sent through this web service.
+
+        In order to be able to display pictures on the map at the RPAS DC
+        level, the images must be sent in GEOJPEG2000 format.
+
+        It is recommended to send the images with the highest available
+        resolution/quality.
+      consumes:
+        - multipart/form-data
+      produces:
+        - application/json
+      parameters:
+        - in: formData
+          description: >
+            The image from sensor to be pushed (GeoJPEG2000).
+            Image has to be pushed as
+            [formData](https://www.w3.org/TR/html401/interact/forms.html#h-17.13.4)
+          name: imagery
+          type: file
+          required: true
+        - in: formData
+          x-mimetypes: application/json
+          type: string
+          name: imagery_metadata
+          description: |
+            Imagery metadata (timestamp, frame center, comment). Detail below in
+            **Models → ImageryMetadata**
+          required: true
+      responses:
+        '200':
+          $ref: '#/responses/success'
+        '400':
+          $ref: '#/responses/error'
+        '401':
+          $ref: '#/responses/auth_error'
+        '403':
+          $ref: '#/responses/access_error'
+      security:
+        - jwt_auth: []
+
+  /reports/shipemissions:
+    post:
+      tags:
+        - reports
+      summary: Push a new "THETIS Ship Emissions Report" (sulphur and NOx report)
+      description: |
+        For OP06/Lot2, in addition to sending continuous gas measurements (refer
+        to /sensor/gasmeasurements), the provider shall send "Ship Emissions
+        Reports" once per ship analyzed. This ship emissions report contains the
+        sulphur percentage value in the fuel (%) and NOx emission (g/kWh). These
+        consolidated values are calculated from the continuous measurements
+        taken over the vessel plume. The reports shall be sent as soon as they
+        are available during the mission.
+      operationId: pushEmissionsReport
+      consumes:
+        - multipart/form-data
+      produces:
+        - application/json
+      parameters:
+        - in: formData
+          type: string
+          x-mimetypes: application/json
+          name: shipemissions_report
+          description: |
+            The emissions report in json format
+            Detail below in **Models → ShipEmissionsReport**
+          required: true
+        - in: formData
+          type: file
+          name: pdf_report
+          description: |
+            PDF version of the Ship Emissions Reports.
+          required: false
+      responses:
+        '200':
+          $ref: '#/responses/success'
+        '400':
+          $ref: '#/responses/error'
+        '401':
+          $ref: '#/responses/auth_error'
+        '403':
+          $ref: '#/responses/access_error'
+      security:
+        - jwt_auth: []
+
+  /reports/annotation:
+    post:
+      tags:
+        - reports
+      summary: Push a new annotation report
+      description: |
+        The objective of this web service is to provide means to the Service
+        Provider to share in a generic way annotations (point, polygons etc..)
+        with the end users. The annotations sent through this webservice are
+        displayed at the level of the RPAS-DC web interface. The Service
+        Provider shall use this web service to report on any object (point) or
+        geographic area (polygon) of interest, such as OilSpills, Mobile
+        Frequency Detection, areas of interest, target of interest, location,
+        etc. The annotations, in addition to provide geometry, are timestamped
+        and may include comments and/or additional data which can be appended
+        depending on the type of annotation reported.
+
+        Each annotation has an "id". The service providers can use this field to
+        update previous annotations which have changed overtime by sending an
+        annotation message with the same id. This will replace the previous
+        annotation at the level of the RPAS-DC.
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: annotation_report
+          description: |
+            The annotation report in json format
+          required: true
+          schema:
+            $ref: '#/definitions/AnnotationReport'
+      responses:
+        '200':
+          $ref: '#/responses/success'
+        '400':
+          $ref: '#/responses/error'
+        '401':
+          $ref: '#/responses/auth_error'
+        '403':
+          $ref: '#/responses/access_error'
+      security:
+        - jwt_auth: []
+
+  /flight/position:
+    post:
+      tags:
+        - flight
+      summary: Push a new rpas position report
+      description: |
+        In order to have the track of the RPAS continuously displayed at the
+        level of the RPAS-DC, the SP shall send via this web service the
+        position of the RPAS at the rate of once per second.
+
+        The RPAS position is also contained in the KLV of the STANAG4609 video,
+        but in case the video stream is down/off (which could be the case for
+        several hours during transit) the position of the RPAS would not be
+        sent. This webservice was created to overcome this issue.
+
+        This message shall include the following information on the RPAS
+        position:
+          - longitude, latitude and altitude (WGS84 / EPSG 4326)
+          - Ground speed of the airborne platform in m/s (as tag 56 in MISB ST0601.11)
+          - Aircraft heading angle, relative between longitudinal axis
+            and True North measured in the horizontal plane in degrees
+            (as tag 5 in MISB ST0601.11)
+        
+        The rpas position has to be provided through this interface throughout
+        the whole flight.
+      operationId: pushAircraftPosition
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: aircraft_position
+          description: |
+            The aircraft position in json format
+          required: true
+          schema:
+            $ref: '#/definitions/AircraftPosition'
+      responses:
+        '200':
+          $ref: '#/responses/success'
+        '400':
+          $ref: '#/responses/error'
+        '401':
+          $ref: '#/responses/auth_error'
+        '403':
+          $ref: '#/responses/access_error'
+      security:
+        - jwt_auth: []
+
+  /flight/plan:
+    post:
+      tags:
+        - flight
+      summary: Push a new rpas flight plan
+      description: |
+        The flight plan shall be composed of an array of waypoints which are
+        ordered sequentially.
+
+        Each waypoint is defined with the following parameters:
+          1. ID (example: 01, 02, 03, etc...); numbered sequentially.
+          2. Description (just a string, example: Loiter, Return Home, ...)
+          3. Coordinates (lat, lon, alt)
+
+        In addition an activated property allows to define the current active
+        waypoint, if any. The current active waypoint can be a waypoint part of
+        the flight plan, an additional discrete waypoint not part of the flight
+        plan or none, in case there is no active waypoint.
+
+        Possible values for the property:
+          1. an ID of one of waypoints part of the flight plan
+          2. a discrete navigation point (lon/lat/alt) in a list
+          3. `null` if no waypoint is active. That means the provider is not
+             navigating using waypoints method. Other possible means are "hold
+             flight altitude, speed and heading" or "manual" which is not
+             managed by the RPAS-DC.
+      operationId: pushAircraftPlannedPath
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: aircraft_planned_path
+          description: |
+            The aircraft planned path in json format
+          required: true
+          schema:
+            $ref: '#/definitions/AircraftPlan'
+      responses:
+        '200':
+          $ref: '#/responses/success'
+        '400':
+          $ref: '#/responses/error'
+        '401':
+          $ref: '#/responses/auth_error'
+        '403':
+          $ref: '#/responses/access_error'
+      security:
+        - jwt_auth: []
+
+  /status/aircraftcomm:
+    post:
+      tags:
+        - status
+      summary: Push aircraft communication status
+      description: |
+        The interest of this WS is to know from end user side what is the
+        communication channel used between RPAS and LGCS (RADIO or SATCOM) and
+        what is the signal quality of this communication channel. It will enable
+        end users to better understand why the video stream is degraded for
+        example.
+
+        It should be updated every minute, and as soon as the communication
+        channel changes from RADIO to SATCOM for instance.
+      operationId: pushAircrafComm
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: aircraft_comm
+          description: |
+            The aircraft communication status in json format.
+          required: true
+          schema:
+            $ref: '#/definitions/AircraftComm'
+      responses:
+        '200':
+          $ref: '#/responses/success'
+        '400':
+          $ref: '#/responses/error'
+        '401':
+          $ref: '#/responses/auth_error'
+        '403':
+          $ref: '#/responses/access_error'
+      security:
+        - jwt_auth: []
+
+  /status/aircraftautonomy:
+    post:
+      tags:
+        - status
+      summary: Push a aircraft autonomy status
+      description: |
+        This web service allows the end user to have information on the autonomy
+        of the RPAS. Depending on the autonomy displayed, the user will know if
+        the scope of the mission can be extended or vice-versa.
+
+        The message includes the estimated remaining flight time and distance.
+        It shall be sent at a rate of 1 message per minute.
+      operationId: pushAircrafAutonomy
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: aircraft_autonomy
+          description: |
+            The aircraft autonomy in json format
+          required: true
+          schema:
+            $ref: '#/definitions/AircraftAutonomy'
+      responses:
+        '200':
+          $ref: '#/responses/success'
+        '400':
+          $ref: '#/responses/error'
+        '401':
+          $ref: '#/responses/auth_error'
+        '403':
+          $ref: '#/responses/access_error'
+      security:
+        - jwt_auth: []
+
+  /status/dcstreamstatus:
+    get:
+      tags:
+        - status
+      summary: Get datacenter stream reception status
+      description: |
+        As the STANAG 4609 streams are sent over UDP protocol, there is no
+        return status to check if the streams are correctly received. The object
+        of this web service is to enable SP to check if these streams are well
+        received by the RPAS DC. There is one status per stream sensor
+        configured for the current mission.
+      operationId: getDCStreamStatus
+      produces:
+        - application/json
+      responses:
+        '200':
+          $ref: '#/definitions/DCStreamStatus'
+        '400':
+          $ref: '#/responses/error'
+        '401':
+          $ref: '#/responses/auth_error'
+        '403':
+          $ref: '#/responses/access_error'
+      security:
+        - jwt_auth: []
+
+  /config/missiontoken:
+    post:
+      tags:
+        - config
+      summary: Get JWT token for the current Ongoing mission
+      description: |
+        In order to secure the connection to the different WS, an authentication
+        token is needed for all web services. The token is specific per LGCS and
+        per on-going mission. Therefore, the token expires as soon as the
+        mission status changes to "finished" or "aborted".
+
+        To get the token, the SP shall know the LGCS username/password.
+
+        If there is no "on-going" mission declared for the LGCS identified by
+        username/password, an error will be raised (HTTP Status 400 with error
+        message). Note that this token can be retrieved directly from the Web
+        User interface of RPAS DC.
+      operationId: getMissionToken
+      consumes:
+        - application/x-www-form-urlencoded
+      produces:
+        - application/json
+      parameters:
+        - in: formData
+          description: |
+            RPAS Service LGCS specific user name
+          name: lgcs_username
+          type: string
+          required: true
+        - in: formData
+          description: |
+            RPAS Service LGCS specific password
+          name: password
+          type: string
+          required: true
+      responses:
+        '200':
+          $ref: '#/responses/token'
+        '400':
+          $ref: '#/responses/error'
+        '401':
+          $ref: '#/responses/auth_error'
+        '403':
+          $ref: '#/responses/access_error'
+
+  /config/missionInfo:
+    get:
+      tags:
+        - config
+      summary: Get mission information in a json format
+      description: |
+        The interest of this web service is to get all information concerning
+        the current on-going mission directly, without connecting to the RPASDC
+        Web user interface. It can be used to get the chatroom name, the link to
+        mission ftp folder to release files, or the RPAS configuration status,
+        to check which sensors are declared for that mission.
+      operationId: getMissionInfo
+      produces:
+        - application/json
+      responses:
+        '200':
+          $ref: '#/definitions/MissionInfo'
+        '400':
+          $ref: '#/responses/error'
+        '401':
+          $ref: '#/responses/auth_error'
+        '403':
+          $ref: '#/responses/access_error'
+      security:
+        - jwt_auth: []
+
+securityDefinitions:
+  jwt_auth:
+    type: apiKey
+    name: Authorization
+    description: |
+      Use Authorization header with content like: 'Bearer XXXXXX (valid mission
+      Json Web Token)'
+    in: header
+
+responses:
+  successAIS:
+    description: |
+      Successful request. Body will contain a JSON with detail of ingest
+      DataCenter
+    schema:
+      $ref: '#/definitions/HttpSuccessAIS'
+  success:
+    description: |
+      Successful request. Body will contain a JSON with detail of ingest
+      DataCenter
+    schema:
+      $ref: '#/definitions/HttpSuccess'
+  token:
+    description: |
+      Successful request. Body will contain a JSON with a valid Json Web Token
+    schema:
+      $ref: '#/definitions/TokenSuccess'
+  error:
+    description: 'Invalid JSON message, detail in response JSON'
+    schema:
+      $ref: '#/definitions/HttpError'
+  auth_error:
+    description: 'Authentication error'
+  access_error:
+    description: 'Expired Token (valid for 24h)/ Finished Mission'
+
+definitions:
+  SensorStatus:
+    type: object
+    description: Current status of a sensor
+    required:
+      - sensor
+      - activated
+      - transmission
+    properties:
+      sensor:
+        type: string
+        description: |
+          Name of sensor. Name can be retrieved using /config/missioninfo and/or
+          through the web interface.
+      activated:
+        type: boolean
+        description: Is the sensor activated on board
+      transmission:
+        type: integer
+        description: |
+          Transmission status of data from the sensor:
+            0: if offline
+            1: if data is send to LGCS
+            2: if data is send to RPAS_DC
+    example:
+      sensor: AIS Receiver
+      activated: true
+      transmission: 2
+
+  SensorsStatus:
+    type: object
+    required:
+      - timestamp
+      - number_of_sensors
+      - sensors
+    properties:
+      timestamp:
+        type: integer
+        format: int64
+        description: >
+          Timestamp of sensor status (microsec since 1970-01-01, as in STANAG
+          4609)
+        example: 1508399808000000
+      number_of_sensors:
+        type: integer
+        minimum: 1
+        description: >
+          Number of sensors installed in RPAS, must be equal to number of
+          element in sensors array
+        example: 1
+      sensors:
+        type: array
+        description: List of sensors with current status
+        items:
+          $ref: '#/definitions/SensorStatus'
+
+  EPIRBMessage:
+    type: object
+    required:
+      - reception_date
+      - country
+      - identifier
+      - latitude
+      - longitude
+    properties:
+      reception_date:
+        type: integer
+        format: int64
+        description: >
+          Timestamp of reception date of the message (microsec since 1970-01-01,
+          as in STANAG 4609)
+        example: 1508399808000000
+      country:
+        type: string
+        description: Decoded country code provided by the message
+      identifier:
+        type: object
+        required:
+          - protocol_code
+          - type_id
+          - id
+        properties:
+          protocol_code:
+            type: integer
+            description: |
+              Code content in bits 37 to 39/40 of the Protocol Code (PC).
+              See table A2 in Cospas-Sarsat C/S T.001 - Issue 4 documents
+          type_id:
+            type: string
+            description: >
+              Type of identifier as described in Cospas-Sarsat. Valid values
+              are:
+                - mmsi
+                - callsign
+                - identifier
+                - national identifier
+          id:
+            type: string
+            description: the id provided by the message
+      latitude:
+        type: number
+        format: float
+        description: |
+          Latitude provided by the message (with 6 digits for precision on WGS84
+          ellipsoid, as described in RFC-7946)
+        example: 6.123456
+      longitude:
+        type: number
+        format: float
+        description: |
+          Longitude provided by the message (with 6 digits for precision on
+          WGS84 ellipsoid, as described in RFC-7946)
+        example: -7.123456
+      raw_payload:
+        type: string
+        description: |
+          Raw binary message base64 encoded
+
+  Gasmeasurement:
+    type: object
+    required:
+      - precision_timestamp
+      - sensor_latitude
+      - sensor_longitude
+      - sensor_altitude
+      - CO2
+      - SO2
+      - NO2
+      - NO
+    properties:
+      precision_timestamp:
+        type: integer
+        format: int64
+        description: >
+          Timestamp of the measures (microsec since 1970-01-01, as in STANAG
+          4609)
+        example: 1508399808000000
+      sensor_latitude:
+        type: number
+        format: float
+        description: |
+          Latitude of the sensor (with 6 digits for precision on WGS84
+          ellipsoid, as described in RFC-7946)
+        example: 38.123456
+      sensor_longitude:
+        type: number
+        format: float
+        description: |
+          Longitude of the sensor (with 6 digits for precision on WGS84
+          ellipsoid, as described in RFC-7946)
+        example: -7.123456
+      sensor_altitude:
+        type: number
+        format: float
+        description: |
+          Meters over ground of the sensor (with max 1 digits for precision,
+          ground based on WGS84 ellipsoid)
+        example: 640
+      CO2:
+        type: number
+        description: |
+          CO2 concentration in ppm [0, 5000]; two digits behind comma
+        example: 1120.21
+      SO2:
+        type: number
+        description: |
+          SO2 concentration in ppm [0, 5]; two digits behind comma
+        example: 3.91
+      NO2:
+        type: number
+        description: |
+          NO2 concentration in ppm [0, 5]; two digits behind comma
+        example: 2.31
+      NO:
+        type: number
+        description: |
+          NO concentration in ppm [0, 50]; two digits behind comma
+        example: 39.41
+      temperature:
+        type: number
+        description: >
+          Atmospheric temperature in degree celcius [0, 30]; two digits behind
+          comma
+        example: 14.41
+      pressure:
+        type: integer
+        minimum: 920
+        maximum: 1050
+        description: |
+          Barometric pressure in hecto-Pascals [920, 1050]
+        example: 1013
+      relative_humidity:
+        type: number
+        description: |
+          Atmospheric relative humidity in % [0, 100]; two digits behind comma
+        example: 56.22
+
+  ImageryMetadata:
+    type: object
+    required:
+      - timestamp
+      - frame_center_latitude
+      - frame_center_longitude
+    properties:
+      timestamp:
+        type: integer
+        format: int64
+        description: >
+          Timestamp of when the imagery was taken (microsec since 1970-01-01, as
+          in STANAG 4609)
+        example: 1508399808000000
+      frame_center_latitude:
+        type: number
+        format: float
+        description: >
+          Latitude of the frame center of the image (with 6 digits for precision
+          on WGS84 ellipsoid, as described in RFC-7946)
+      frame_center_longitude:
+        type: number
+        format: float
+        description: >
+          Longitude of the frame center of the image (with 6 digits for
+          precision on WGS84 ellipsoid, as described in RFC-7946)
+      comment:
+        type: string
+        description: >
+          Visual observations, or any other comment related to the image
+          content.
+
+  ConcentrationDesc:
+    type: object
+    description: Gas concentration value and accuracy (unit is ppm)
+    required:
+      - value
+      - accuracy
+    properties:
+      value:
+        type: number
+      accuracy:
+        type: number
+
+  ShipEmissionsReport:
+    type: object
+    required:
+      - date_time_of_obs
+      - vessel_information
+      - observation_latitude
+      - observation_longitude
+      - position_in_seca
+      - position_in_port
+      - sulphur_percentage
+    properties:
+      date_time_of_obs:
+        type: integer
+        format: int64
+        description: >
+          Timestamp of the observation/measurement (microsec since 1970-01-01,
+          as in STANAG 4609)
+        example: 1508399808000000
+      vessel_information:
+        type: object
+        description: |
+          A set of info related to the vessel identification,
+          e.g. IMO, MMSI, Ship name and/or Call Sign
+        required:
+          - imo
+          - mmsi
+          - ship_name
+          - callsign
+          - flag
+        properties:
+          imo:
+            type: integer
+            description: |
+              Vessel IMO
+          mmsi:
+            type: integer
+            description: |
+              Vessel MMSI
+          name:
+            type: string
+            description: |
+              Vessel name
+          callsign:
+            type: string
+            description: |
+              Vessel callsign
+          flag:
+            type: string
+            description: |
+              Vessel country, must use the ISO-3166 Two Letter coding method
+            example: PT
+      observation_latitude:
+        type: number
+        format: float
+        description: |
+          Geographical latitude (with 6 digits for precision on WGS84 ellipsoid,
+          as described in RFC-7946) of position of ship during the vessel
+          observation
+      observation_longitude:
+        type: number
+        format: float
+        description: >
+          Geographical longitude (with 6 digits for precision on WGS84
+          ellipsoid, as described in RFC-7946) of position of ship during the 
+          vessel observation
+      position_in_seca:
+        type: boolean
+        description: |
+          Set to true if vessel position is in SECA
+      position_in_port:
+        type: boolean
+        description: |
+          Set to true if vessel position is in port area
+      number_of_measurements:
+        type: integer
+        format: int
+        minimum: 0
+        description: |
+          Number of measurements taken during one vessel observation
+        example: 3
+      sulphur_percentage:
+        type: number
+        format: float
+        description: |
+          Derived Sulphur percentage in the fuel; Percentage, three digits
+          behind comma
+        example: 0.12
+      sulphur_measurement_uncertainty:
+        type: number
+        format: float
+        description: |
+          Sulphur measurement uncertainty expressed as a sulphur percentage
+          value +/- at 1 x RSD; Percentage, three digits behind comma
+        example: 0.2
+      nox_emission:
+        type: number
+        format: float
+        description: |
+          Derived NOx emission value; g/kWh, three digits behind comma
+        example: 2.34
+      nox_measurement_uncertainty:
+        type: number
+        format: float
+        description: |
+          The NOx measurement uncertainty expressed as g/kWh +/- at 1 x RSD;
+          value, three digits behind comma.
+        example: 0.2
+      quality_score:
+        type: number
+        format: float
+        description: |
+          Quality score of the measurement ranging from 0-10 where 10 expresses
+          a measurement that satisfies all sensor quality criteria in terms of
+          gas concentration levels and sensor exposure time in plume; Value, two
+          digits behind comma
+        example: 9.36
+      gas_measurements:
+        type: object
+        description: |
+          A set of gas measurements linked with Emissions Report calculations:
+          SO2, CO2, NO and NO2.
+        required:
+          - SO2
+          - CO2
+          - NO
+          - NO2
+        properties:
+          SO2:
+            $ref: '#/definitions/ConcentrationDesc'
+          CO2:
+            $ref: '#/definitions/ConcentrationDesc'
+          NO:
+            $ref: '#/definitions/ConcentrationDesc'
+          NO2:
+            $ref: '#/definitions/ConcentrationDesc'
+        example:
+          SO2:
+            value: 123.9
+            accuracy: 0.12
+          CO2:
+            value: 1234
+            accuracy: 0.32
+          NO2:
+            value: 226.9
+            accuracy: 0.23
+          NO:
+            value: 43.4
+            accuracy: 0.52
+      comment:
+        type: string
+        description: >
+          Visual observations, or any other comment related to the emissions
+          report.
+
+  AnnotationReport:
+    type: object
+    required:
+      - type
+      - geometry
+      - properties
+    properties:
+      type:
+        type: string
+        enum:
+          - Feature
+        description: define the type of the geometry, must be Feature
+      geometry:
+        type: object
+        description: > 
+           define the geometry type and coordinates, according to GeoJSON format 
+           https://tools.ietf.org/html/rfc7946#section-3.1
+      properties:
+        type: object
+        required:
+          - id
+          - timestamp
+          - comment
+        properties:
+          id:
+            type: string
+            description: |
+              Unique identifier of the pollution, must be reused in case of
+              report update.
+          timestamp:
+            type: integer
+            format: int64
+            description: >
+              Reference timestamp of the annotation (microsec since 1970-01-01,
+              as in STANAG 4609)
+            example: 1508399808000000
+          label:
+            type: string
+            description: |
+              Short description of the annotation
+          extra_data:
+            type: object
+            description: |
+              Set of extra data about annotation (flat dictionary, string,
+              integer, number and boolean values only)
+          comment:
+            type: string
+    example:
+      geometry:
+        type: Polygon
+        coordinates:
+          - - - -7.123456
+              - 36.123456
+            - - -7.123456
+              - 37.123456
+            - - -6.123456
+              - 37.123456
+            - - -6.123456
+              - 36.123456
+      properties:
+        id: ELOpolygon
+        timestamp: 1508399808000000
+        label: OilSpill
+        extra_data:
+          estimate_lenght: 12345
+          color: black
+        comment: oil spill detected by Elodie
+
+  AircraftPosition:
+    type: object
+    required:
+      - timestamp
+      - latitude
+      - longitude
+      - altitude
+      - ground_speed
+      - heading
+    properties:
+      timestamp:
+        type: integer
+        format: int64
+        description: >
+          Timestamp of the localisation (microsec since 1970-01-01, as in STANAG
+          4609)
+      latitude:
+        type: number
+        format: float
+        description: |
+          Latitude of the platform (with 6 digits for precision on WGS84
+          ellipsoid, as described in RFC-7946)
+      longitude:
+        type: number
+        format: float
+        description: |
+          Longitude of the platform (with 6 digits for precision on WGS84
+          ellipsoid, as described in RFC-7946)
+      altitude:
+        type: number
+        format: float
+        description: |
+          Meters over ground of the platform (with max 1 digits for precision,
+          ground based on WGS84 ellipsoid)
+      ground_speed:
+        type: number
+        format: float
+        description: |
+          Ground speed of the aircraft in m/s (with 1 or 2 digits for precision)
+      heading:
+        type: number
+        format: float
+        description: |
+          Aircraft heading angle in degree (with 0 or 1 digits for precision)
+    example:
+      timestamp: 1508399808000000
+      latitude: 37.123456
+      longitude: -6.123456
+      altitude: 650
+      ground_speed: 6.21
+      heading: 20
+
+  WayPoint:
+    type: object
+    required:
+      - id
+      - description
+      - latitude
+      - longitude
+      - altitude
+    properties:
+      id:
+        type: integer
+        minimum: 0
+        description: |
+          Id of the WayPoint
+        example: 1
+      description:
+        type: string
+        description: |
+          Description of the waypoint, example: Loiter, Return home, target XXX
+        example: Loiter
+      latitude:
+        type: number
+        format: float
+        description: |
+          Latitude of the waypoint (with 6 digits for precision on WGS84
+          ellipsoid, as described in RFC-7946)
+      longitude:
+        type: number
+        format: float
+        description: |
+          Longitude of the waypoint (with 6 digits for precision on WGS84
+          ellipsoid, as described in RFC-7946)
+      altitude:
+        type: number
+        format: float
+        description: |
+          Meters over ground of the waypoint (with max 1 digits for precision,
+          ground based on WGS84 ellipsoid)
+    example:
+      id: 1
+      description: Loiter
+      latitude: 37.123456
+      longitude: -6.123456
+      altitude: 650
+
+  AircraftPlan:
+    type: object
+    description: |
+      A collection of waypoints (lon/lat/alt) with ID and description which are
+      ordered sequentially.
+
+      An activated property with the following possible values:
+        1. an ID of one of waypoints part of the flight plan
+        2. a discrete navigation point (lon/lat/alt) in a list
+        3. null if no waypoint is active (hold flight or manual)
+    required:
+      - timestamp
+      - waypoints
+      - activated
+    properties:
+      timestamp:
+        type: integer
+        format: int64
+        description: >
+          Timestamp of the definition of the new aircraft plan (microsec since
+          1970-01-01, as in STANAG 4609)
+        example: 1508399808000000
+      waypoints:
+        type: array
+        description: Ordered list of waypoints
+        items:
+          $ref: '#/definitions/WayPoint'
+      activated:
+        type: string
+        description: |
+          A activated property with the following possible values:
+            1. an ID of one of waypoints part of the flight plan
+            2. an discrete navigation point (lon/lat/alt) in a list
+            3. null if no waypoint is active (hold flight or manual)
+        example:
+          - -7.123456
+          - 35.123456
+          - 650
+
+  AircraftComm:
+    type: object
+    description: The aircraft communication status
+    required:
+      - timestamp
+      - comm_type
+    properties:
+      timestamp:
+        type: integer
+        format: int64
+        description: >
+          Timestamp of communication status (microsec since 1970-01-01, as in
+          STANAG 4609)
+        example: 1508399808000000
+      comm_type:
+        type: string
+        enum:
+          - RADIO
+          - SATCOM
+      comm_quality:
+        type: object
+        description: |
+          Parameters that are usually taken as indicators to quantify the
+          quality of a radio link
+        required:
+          - c_n0
+          - BER
+          - PRR
+          - latency
+        properties:
+          c_n0:
+            type: number
+            description: |
+              Signal strength - carrier-to-noise-density ratio (C/N0) is the
+              ratio of the carrier C to the noise power density N0, expressed in
+              dB-Hz
+          BER:
+            type: number
+            description: |
+              BER
+          PRR:
+            type: number
+            description: |
+              Packet Reception Rate (PRR), number of packets successfully
+              received, taking into account also the network capacity
+          latency:
+            type: number
+            description: |
+              Latency in ms
+  
+  AircraftAutonomy:
+    type: object
+    required:
+      - timestamp
+      - estimate_distance_autonomy
+      - estimate_time_autonomy
+    properties:
+      timestamp:
+        type: integer
+        format: int64
+        description: >
+          Timestamp of autonomy computation (microsec since 1970-01-01, as in
+          STANAG 4609)
+      estimate_distance_autonomy:
+        type: integer
+        description: distance in kilometers
+      estimate_time_autonomy:
+        type: integer
+        description: duration in minutes
+    example:
+      timestamp: 1508399808000000
+      estimate_distance_autonomy: 314
+      estimate_time_autonomy: 142
+
+  DCStreamStatus:
+    type: object
+    required:
+      - timestamp
+      - sensors
+    properties:
+      timestamp:
+        type: integer
+        format: int64
+        description: >
+          Timestamp of stream status information (microsec since 1970-01-01, as
+          in STANAG 4609)
+      sensors:
+        type: array
+        minItems: 1
+        items:
+          type: object
+          required:
+            - name
+            - receive_data
+          properties:
+            name:
+              type: string
+              description: |
+                Sensor name as referenced in RPAS-DC database
+            receive_data:
+              type: boolean
+              description: |
+                True if data is received for that sensor.
+            reception_bandwidth:
+              type: number
+              description: |
+                Reception bandwidth of stream on the DataCenter side (in bits
+                per seconds). Only provided for stream sensor (EO, IR, etc.).
+    example:
+      timestamp: 1508399808000000
+      sensors:
+        - name: EO
+          receive_data: true
+          reception_bandwidth: 4987472
+        - name: SAR
+          receive_data: false
+          reception_bandwidth: 9790048
+
+  MissionInfo:
+    type: object
+    required:
+      - name
+      - abstract
+      - emsa_id
+      - status
+      - start_datetime
+      - end_datetime
+      - rpas
+      - chat_room_name
+      - ftp_url
+    properties:
+      name:
+        type: string
+        description: Name of the mission
+      abstract:
+        type: string
+        description: 'Description of the mission (purpose, etc.)'
+      emsa_id:
+        type: string
+      comment:
+        type: string
+        description: Comment about the mission
+      status:
+        type: string
+        description: Current status of the mission
+        enum:
+          - Planned
+          - Ongoing
+          - Canceled
+          - Aborted
+          - Finished
+          - Archived
+      start_datetime:
+        type: string
+        format: date-time
+        description: Start date of the mission
+      end_datetime:
+        type: string
+        format: date-time
+        description: Planned end date of the mission
+      rpas:
+        type: object
+        required:
+          - name
+          - callsign
+          - emsa_code
+          - sensors
+        properties:
+          name:
+            type: string
+            description: RPAS name defined by the Service Provider
+          callsign:
+            type: string
+            description: RPAS official CALLSIGN
+          emsa_code:
+            type: string
+            description: RPAS code defined by EMSA
+          sensors:
+            type: array
+            minItems: 1
+            items:
+              type: object
+              required:
+               - name
+              properties:
+                name:
+                  type: string
+                  description: Sensor name as referenced in RPAS-DC database
+                streaming_address:
+                  type: string
+                  description: |
+                    URL to be used to send sensor stream with MPEG2TS protocol
+                    (STANAG 4609 interface) over UDP.
+
+                    *streaming_address* is provided only for sensors that
+                    produce video stream (EO, IR, LIR, SAR, maritime radar, ...)
+      chat_room_name:
+        type: string
+      ftp_url:
+        type: string
+    example:
+      name: Beta
+      abstract: First Brest Mission
+      emsa_id: mission_brest1
+      comment: Test
+      status: Planned
+      start_datetime: '2016-10-01T13:00:00Z'
+      end_datetime: '2017-10-01T13:00:00Z'
+      rpas:
+        name: AR5
+        callsign: '7056'
+        emsa_code: AR5_324487
+        sensors:
+          - name: IR
+            streaming_address: 'tcp://127.0.0.1:5000'
+          - name: Optical
+            streaming_address: 'tcp://127.0.0.1:5002'
+      chat_room_name: 1_beta
+      ftp_url: 'ftp://127.0.01/Deployment_brest/Mission_brest1'
+
+  HttpSuccessAIS:
+    type: object
+    required:
+      - success
+      - nb_receive_data
+    properties:
+      success:
+        type: boolean
+        description: Always at true for success response
+      nb_receive_data:
+        type: integer
+        description: Number of received messages in the request
+    example:
+      success: true
+      nb_receive_data: 5
+
+  HttpSuccess:
+    type: object
+    required:
+      - success
+    properties:
+      success:
+        type: boolean
+        description: Always at true for success response
+    example:
+      success: true
+
+  TokenSuccess:
+    type: object
+    required:
+      - success
+      - jwt
+    properties:
+      success:
+        type: boolean
+        description: Always at true for success response
+      jwt:
+        type: string
+        description: |
+          Json Web Token to be provided for secure request (in the Authorization
+          header)
+    example:
+      success: true
+      jwt: >
+        eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjEyLCJwb3J0Ijo1MDAwLCJtaWQiOjIwfQ.Yql27-OAbNJJLfMaxZarfDu2kH9inUFXwBfdDKuFbAQ
+
+  HttpError:
+    type: object
+    required:
+      - success
+      - message
+    properties:
+      success:
+        type: boolean
+        description: Always at false for error response
+      message:
+        type: string
+        description: Message with error details
+    example:
+      success: false
+      message: Request missing the required X parameter

@@ -26,24 +26,21 @@
 package io.swagger.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.swagger.model.*;
-import org.junit.Test;
-import org.junit.Before;
-import static org.junit.Assert.*;
-
-import javax.ws.rs.core.Response;
-import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
-import org.apache.cxf.jaxrs.client.ClientConfiguration;
-import org.apache.cxf.jaxrs.client.WebClient;
-
-
 import com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider;
+import io.swagger.model.AircraftAutonomy;
+import io.swagger.model.AircraftComm;
+import io.swagger.model.DCStreamStatus;
+import io.swagger.model.HttpSuccessAIS;
+import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
+import org.apache.cxf.jaxrs.client.WebClient;
+import org.junit.Before;
+import org.junit.Test;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+
+import static org.junit.Assert.assertNotNull;
 
 
 
@@ -70,8 +67,8 @@ public class StatusApiTest {
         List providers = new ArrayList();
         providers.add(provider);
         
-        //api = JAXRSClientFactory.create("http://localhost:8080/rtapi/v0", StatusApi.class, providers);
-        api = JAXRSClientFactory.create("https://rpas-qo.cls.fr/rtapi/v0", StatusApi.class, providers);
+        api = JAXRSClientFactory.create("http://localhost:8080/rtapi/v0", StatusApi.class, providers);
+        //api = JAXRSClientFactory.create("https://rpas-qo.cls.fr/rtapi/v0", StatusApi.class, providers);
         org.apache.cxf.jaxrs.client.Client client = WebClient.client(api);
         client.header("Authorization", "Bearer "+token);
 

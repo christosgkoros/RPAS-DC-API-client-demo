@@ -1,8 +1,10 @@
 package org.cgoro.rpas.dc.demo.simulation.camel.process.api;
 
 import io.swagger.api.SensorsApi;
+import io.swagger.model.EPIRBMessage;
 import io.swagger.model.Gasmeasurement;
 import io.swagger.model.HttpSuccessAIS;
+import io.swagger.model.SensorsStatus;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
@@ -34,6 +36,10 @@ public class SensorApiProcessor implements Processor {
                 response = sensorsApi.pushGasMeasurements((Gasmeasurement) sensorObject);
             } else if (operation.equals("pushAIS")) {
                 response = sensorsApi.pushAIS((String) sensorObject);
+            } else if (operation.equals("pushStatus")) {
+                response = sensorsApi.pushStatus((SensorsStatus) sensorObject);
+            } else if (operation.equals("pushEPIRB")) {
+                response = sensorsApi.pushEPIRB((EPIRBMessage) sensorObject);
             } else {
                 throw new InvalidApiOperationException();
             }
