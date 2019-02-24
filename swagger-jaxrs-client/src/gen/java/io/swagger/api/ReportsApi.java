@@ -68,5 +68,16 @@ public interface ReportsApi  {
         @ApiResponse(code = 401, message = "Authentication error"),
         @ApiResponse(code = 403, message = "Expired Token (valid for 24h)/ Finished Mission") })
     public HttpSuccessAIS reportsAnnotationPost(AnnotationReport annotationReport);
+
+    public enum methods {
+        pushEmissionsReport("pushEmissionsReport"),
+        reportsAnnotationPost("reportsAnnotationPost");
+
+        public String value;
+
+        methods(String value) {
+            this.value = value;
+        }
+    }
 }
 

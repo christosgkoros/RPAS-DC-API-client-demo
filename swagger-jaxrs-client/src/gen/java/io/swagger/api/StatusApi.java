@@ -60,7 +60,7 @@ public interface StatusApi  {
         @ApiResponse(code = 400, message = "Invalid JSON message, detail in response JSON", response = HttpError.class),
         @ApiResponse(code = 401, message = "Authentication error"),
         @ApiResponse(code = 403, message = "Expired Token (valid for 24h)/ Finished Mission") })
-    public HttpSuccessAIS pushAircrafAutonomy(AircraftAutonomy aircraftAutonomy);
+    public HttpSuccessAIS pushAircraftAutonomy(AircraftAutonomy aircraftAutonomy);
 
     /**
      * Push aircraft communication status
@@ -78,6 +78,18 @@ public interface StatusApi  {
         @ApiResponse(code = 400, message = "Invalid JSON message, detail in response JSON", response = HttpError.class),
         @ApiResponse(code = 401, message = "Authentication error"),
         @ApiResponse(code = 403, message = "Expired Token (valid for 24h)/ Finished Mission") })
-    public HttpSuccessAIS pushAircrafComm(AircraftComm aircraftComm);
+    public HttpSuccessAIS pushAircraftComm(AircraftComm aircraftComm);
+
+    public enum methods {
+        getDCStreamStatus("getDCStreamStatus"),
+        pushAircraftAutonomy("pushAircraftAutonomy"),
+        pushAircraftComm("pushAircraftComm");
+
+        public String value;
+
+        methods(String value) {
+            this.value = value;
+        }
+    }
 }
 

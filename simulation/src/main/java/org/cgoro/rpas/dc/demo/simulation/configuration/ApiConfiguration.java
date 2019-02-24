@@ -1,20 +1,24 @@
 package org.cgoro.rpas.dc.demo.simulation.configuration;
 
+import com.fasterxml.jackson.jaxrs.base.ProviderBase;
 import com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider;
 import io.swagger.api.*;
 import io.swagger.model.TokenSuccess;
+import org.apache.camel.component.cxf.jaxrs.CxfRsEndpoint;
+import org.apache.cxf.jaxrs.AbstractJAXRSFactoryBean;
 import org.apache.cxf.jaxrs.client.Client;
 import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
+import org.apache.cxf.jaxrs.client.JAXRSClientFactoryBean;
 import org.apache.cxf.jaxrs.client.WebClient;
-import org.apache.cxf.jaxrs.provider.FormEncodingProvider;
-import org.apache.cxf.jaxrs.provider.MultipartProvider;
-import org.apache.cxf.transports.http.configuration.HTTPClientPolicy;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import javax.ws.rs.core.HttpHeaders;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Configuration
 public class ApiConfiguration {
@@ -22,80 +26,71 @@ public class ApiConfiguration {
     private String baseAddress;
     private String token;
     List providers;
+    Map<String, String> headers;
 
     public ApiConfiguration(@Value(value = "${cxf.jaxrs.client.address}") String baseAddress,
                             @Value(value = "${mission.gs.username}") String username,
                             @Value(value = "${mission.gs.password}") String password) {
         this.baseAddress = baseAddress;
-        providers = getProviders();
+        this.providers = getApiProviders();
         ConfigApi api =  JAXRSClientFactory.create(baseAddress, ConfigApi.class, providers);
-        TokenSuccess token = api.getMissionToken(username, password);
-        System.out.println(token.toString());
-        this.token = token.getJwt();
+        TokenSuccess tokenSuccess = api.getMissionToken(username, password);
+        this.token = tokenSuccess.getJwt();
+        this.headers = new HashMap<>();
+        this.headers.put(HttpHeaders.AUTHORIZATION, "Bearer " + this.token);
+    }
+
+    @Bean
+    String apiToken() {
+        return this.token;
     }
 
 
-    private List getProviders() {
-        JacksonJsonProvider provider = new JacksonJsonProvider();
-        MultipartProvider multipartProvider = new MultipartProvider();
-        FormEncodingProvider formEncodingProvider = new FormEncodingProvider();
-        List providers = new ArrayList();
-        providers.add(provider);
-        providers.add(multipartProvider);
-        providers.add(formEncodingProvider);
-        return providers;
+    private List<ProviderBase> getApiProviders() {
+        List<ProviderBase> apiProviders = new ArrayList<>();
+        apiProviders.add(new JacksonJsonProvider());
+        return(apiProviders);
     }
 
     @Bean
     ConfigApi configApi() {
         ConfigApi api =  JAXRSClientFactory.create(baseAddress, ConfigApi.class, providers);
         Client client = WebClient.client(api);
-        client.header("Authorization", "Bearer " + token);
+        client.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
         return api;
     }
 
-    @Bean
-    FlightApi flightApi() {
-        FlightApi api = JAXRSClientFactory.create(baseAddress, FlightApi.class, providers);
-        Client client = WebClient.client(api);
-        client.header("Authorization", "Bearer " + token);
-        return api;
+    @Bean(value = "flightEndpoint")
+    public AbstractJAXRSFactoryBean flightEndpoint() {
+        CxfRsEndpoint endpoint = new CxfRsEndpoint();
+        endpoint.setEndpointUriIfNotSpecified("flightEndpoint");
+        JAXRSClientFactoryBean factoryBean = endpoint.createJAXRSClientFactoryBean(baseAddress);
+        factoryBean.setServiceClass(FlightApi.class);
+        factoryBean.setProviders(providers);
+        factoryBean.setHeaders(headers);
+        return factoryBean;
     }
 
-    @Bean
-    FlightApi flightPositionApi() {
-        FlightApi api = JAXRSClientFactory.create(baseAddress, FlightApi.class, providers);
-        Client client = WebClient.client(api);
-        client.header("Authorization", "Bearer " + token);
-        HTTPClientPolicy clientConfig = WebClient.getConfig(api).getHttpConduit().getClient();
-        clientConfig.setReceiveTimeout(1000);
-        return api;
+    @Bean(value = "reportsEndpoint")
+    public AbstractJAXRSFactoryBean reportsEndpoint() {
+        CxfRsEndpoint endpoint = new CxfRsEndpoint();
+        endpoint.setEndpointUriIfNotSpecified("reportsEndpoint");
+        JAXRSClientFactoryBean factoryBean = endpoint.createJAXRSClientFactoryBean(baseAddress);
+        factoryBean.setServiceClass(ReportsApi.class);
+        factoryBean.setProviders(providers);
+        factoryBean.setHeaders(headers);
+        return factoryBean;
     }
 
-    @Bean
-    ReportsApi reportsApi() {
-        ReportsApi api =  JAXRSClientFactory.create(baseAddress, ReportsApi.class, providers);
-        Client client = WebClient.client(api);
-        client.header("Authorization", "Bearer " + token);
-        return api;
-    }
-
-    @Bean
-    public SensorsApi sensorsApi() {
-        SensorsApi api = JAXRSClientFactory.create(baseAddress, SensorsApi.class, providers);
-        Client client = WebClient.client(api);
-        client.header("Authorization", "Bearer " + token);
-        HTTPClientPolicy clientConfig = WebClient.getConfig(api).getHttpConduit().getClient();
-        clientConfig.setReceiveTimeout(1000);
-        return api;
-    }
-
-    @Bean
-    public SensorsApi sensorsMeasurementApi() {
-        SensorsApi api = JAXRSClientFactory.create(baseAddress, SensorsApi.class, providers);
-        Client client = WebClient.client(api);
-        client.header("Authorization", "Bearer " + token);
-        return api;
+    @Bean(value = "sensorsEndpoint")
+    public AbstractJAXRSFactoryBean sensorsEndpoint() {
+        CxfRsEndpoint endpoint = new CxfRsEndpoint();
+        endpoint.setEndpointUriIfNotSpecified("sensorsEndpoint");
+        JAXRSClientFactoryBean factoryBean = endpoint.createJAXRSClientFactoryBean(baseAddress);
+        factoryBean.setServiceClass(SensorsApi.class);
+        factoryBean.setProviders(providers);
+        factoryBean.setHeaders(headers);
+        return factoryBean;
     }
 
 
@@ -103,8 +98,19 @@ public class ApiConfiguration {
     StatusApi statusApi() {
         StatusApi api = JAXRSClientFactory.create(baseAddress, StatusApi.class, providers);
         Client client = WebClient.client(api);
-        client.header("Authorization", "Bearer " + token);
+        client.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
         return api;
+    }
+
+    @Bean(value = "statusEndpoint")
+    public AbstractJAXRSFactoryBean statusEndpoint() {
+        CxfRsEndpoint endpoint = new CxfRsEndpoint();
+        endpoint.setEndpointUriIfNotSpecified("statusEndpoint");
+        JAXRSClientFactoryBean factoryBean = endpoint.createJAXRSClientFactoryBean(baseAddress);
+        factoryBean.setServiceClass(StatusApi.class);
+        factoryBean.setProviders(providers);
+        factoryBean.setHeaders(headers);
+        return factoryBean;
     }
 
 }

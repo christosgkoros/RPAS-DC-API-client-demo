@@ -1,5 +1,6 @@
 package org.cgoro.rpas.dc.demo.simulation.camel.route;
 
+import io.swagger.api.SensorsApi;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
 import org.apache.camel.spring.SpringRouteBuilder;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,8 +17,9 @@ public class EPIRBMessagesRouteBuilder extends SpringRouteBuilder {
 
         from("quartz://epirbMessagesPoller?cron=" + epirbMessagesCron)
                 .to("EPIRBMessageTransformProcessor")
-                .setHeader(CxfConstants.OPERATION_NAME, constant("pushEPIRB"))
-                .to("sensorApiProcessor");
+                .setHeader(CxfConstants.OPERATION_NAME, constant(SensorsApi.methods.pushEPIRB.value))
+                .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))
+                .to("cxfrs:bean:sensorsEndpoint?loggingFeatureEnabled=true");
 
     }
 

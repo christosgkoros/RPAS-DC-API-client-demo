@@ -62,5 +62,16 @@ public interface FlightApi  {
         @ApiResponse(code = 401, message = "Authentication error"),
         @ApiResponse(code = 403, message = "Expired Token (valid for 24h)/ Finished Mission") })
     public HttpSuccessAIS pushAircraftPosition(AircraftPosition aircraftPosition);
+
+    public enum methods {
+        pushAircraftPlannedPath("pushAircraftPlannedPath"),
+        pushAircraftPosition("pushAircraftPosition");
+
+        public String value;
+
+        methods(String value) {
+            this.value = value;
+        }
+    }
 }
 

@@ -489,7 +489,7 @@ paths:
 
         It should be updated every minute, and as soon as the communication
         channel changes from RADIO to SATCOM for instance.
-      operationId: pushAircrafComm
+      operationId: pushAircraftComm
       consumes:
         - application/json
       produces:
@@ -526,7 +526,7 @@ paths:
 
         The message includes the estimated remaining flight time and distance.
         It shall be sent at a rate of 1 message per minute.
-      operationId: pushAircrafAutonomy
+      operationId: pushAircraftAutonomy
       consumes:
         - application/json
       produces:

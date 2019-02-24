@@ -1,5 +1,6 @@
 package org.cgoro.rpas.dc.demo.simulation.camel.route;
 
+import io.swagger.api.SensorsApi;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
 import org.apache.camel.spring.SpringRouteBuilder;
 import org.cgoro.rpas.dc.demo.simulation.common.Constants;
@@ -29,8 +30,9 @@ public class AisMessagesRouteBuilder extends SpringRouteBuilder {
         //         })
         from("quartz://aisMessagesPoller?cron=" + aisMessagesCron)
                 .process(exchange -> exchange.getOut().setBody(String.format(Constants.AIS_MESSAGE_PAYLOAD, String.valueOf(Instant.now().getEpochSecond()))))
-                .setHeader(CxfConstants.OPERATION_NAME, constant("pushAIS"))
-                .to("sensorApiProcessor");
+                .setHeader(CxfConstants.OPERATION_NAME, constant(SensorsApi.methods.pushAIS))
+                .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))
+                .to("cxfrs:bean:sensorsEndpoint?loggingFeatureEnabled=true");
 
     }
 }

@@ -1,5 +1,6 @@
 package org.cgoro.rpas.dc.demo.simulation.camel.route;
 
+import io.swagger.api.StatusApi;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
 import org.apache.camel.spring.SpringRouteBuilder;
 import org.springframework.stereotype.Component;
@@ -14,8 +15,9 @@ public class AircraftCommStatusRouteBuilder extends SpringRouteBuilder {
 
         from("quartz://aircraftCommStatusPoller?cron=" + AIRCRAFT_COMM_STATUS_CRON)
                 .to("aircraftCommStatusTransformProcessor")
-                .setHeader(CxfConstants.OPERATION_NAME, constant("pushAircrafComm"))
-                .to("statusApiProcessor");
+                .setHeader(CxfConstants.OPERATION_NAME, constant(StatusApi.methods.pushAircraftComm.value))
+                .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))
+                .to("cxfrs:bean:statusEndpoint?loggingFeatureEnabled=true");
 
     }
 }

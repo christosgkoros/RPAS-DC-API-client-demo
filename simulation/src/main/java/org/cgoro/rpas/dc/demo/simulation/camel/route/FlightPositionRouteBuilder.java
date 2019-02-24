@@ -1,5 +1,6 @@
 package org.cgoro.rpas.dc.demo.simulation.camel.route;
 
+import io.swagger.api.FlightApi;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
 import org.apache.camel.spring.SpringRouteBuilder;
 import org.cgoro.rpas.dc.demo.simulation.beans.FlightPlanBean;
@@ -34,7 +35,9 @@ public class FlightPositionRouteBuilder extends SpringRouteBuilder {
 
         from("direct://pollPosition")
                 .to("aircraftPositionTransformProcessor")
-                .setHeader(CxfConstants.OPERATION_NAME, constant("pushAircraftPosition"))
-                .to("flightApiProcessor");
+                .setHeader(CxfConstants.OPERATION_NAME, constant(FlightApi.methods.pushAircraftPosition.value))
+                .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))
+                .to("cxfrs:bean:flightEndpoint")
+                .log("position pushed");
     }
 }

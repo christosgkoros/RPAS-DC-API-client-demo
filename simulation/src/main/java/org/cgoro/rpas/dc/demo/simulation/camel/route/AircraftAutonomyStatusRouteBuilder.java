@@ -1,5 +1,6 @@
 package org.cgoro.rpas.dc.demo.simulation.camel.route;
 
+import io.swagger.api.StatusApi;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
 import org.apache.camel.spring.SpringRouteBuilder;
@@ -22,8 +23,9 @@ public class AircraftAutonomyStatusRouteBuilder extends SpringRouteBuilder {
         from("quartz://aircraftAutonomyStatusPoller?cron=" + AIRCRAFT_AUTONOMY_STATUS_CRON)
                 .process(this::updateAutonomyStatus)
                 .to("aircraftAutonomyStatusTransformProcessor")
-                .setHeader(CxfConstants.OPERATION_NAME, constant("pushAircrafAutonomy"))
-                .to("statusApiProcessor");
+                .setHeader(CxfConstants.OPERATION_NAME, constant(StatusApi.methods.pushAircraftAutonomy.value))
+                .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))
+                .to("cxfrs:bean:statusEndpoint");
 
     }
 

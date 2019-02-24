@@ -1,11 +1,13 @@
 package org.cgoro.rpas.dc.demo.simulation.camel.route;
 
+import io.swagger.api.SensorsApi;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
 import org.apache.camel.dataformat.bindy.csv.BindyCsvDataFormat;
 import org.apache.camel.spi.DataFormat;
 import org.apache.camel.spring.SpringRouteBuilder;
 import org.cgoro.rpas.dc.demo.simulation.common.Constants;
 import org.cgoro.rpas.dc.demo.simulation.model.csv.Measurement;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -17,6 +19,9 @@ public class GasMeasurementsRouteBuilder extends SpringRouteBuilder {
     @Value(value = "${mission.folder}")
     private String missionsFolder;
 
+    @Autowired
+    String apiToken;
+
     public void configure() {
         DataFormat bindy = new BindyCsvDataFormat(Measurement.class);
         from("file:" + missionsFolder + "/" + missionId + "?fileName=" + Constants.MEASUREMENTS + ".csv&noop=true")
@@ -25,12 +30,17 @@ public class GasMeasurementsRouteBuilder extends SpringRouteBuilder {
                 .streaming()
                 .delay(1000)
                 .to("updateFlightPositionProcessor")
+                .threads(10)
                 .multicast()
+                .streaming()
+                .parallelProcessing()
                 .to("direct://flightPosition", "direct://measurement");
 
         from("direct://measurement")
                 .to("gasMeasurementTransformProcessor")
-                .log("${body}")
-                .setHeader(CxfConstants.OPERATION_NAME, constant("pushGasMeasurements"))
-                .to("sensorApiProcessor");    }
+                .setHeader(CxfConstants.OPERATION_NAME, constant(SensorsApi.methods.pushGasMeasurements.value))
+                .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))
+                .to("cxfrs:bean:sensorsEndpoint");
+    }
+
 }

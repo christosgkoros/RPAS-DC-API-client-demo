@@ -123,5 +123,19 @@ public interface SensorsApi  {
         @ApiResponse(code = 403, message = "Expired Token (valid for 24h)/ Finished Mission") })
     //public HttpSuccess sensorsImageryPost( @Multipart(value = "imagery" ) Attachment imageryDetail, @Multipart(value = "imagery_metadata")  String imageryMetadata);
     public HttpSuccessAIS sensorsImageryPost(MultipartBody body);
+
+    public enum methods {
+        pushAIS("pushAIS"),
+        pushEPIRB("pushEPIRB"),
+        pushGasMeasurements("pushGasMeasurements"),
+        pushStatus("pushStatus"),
+        sensorsImageryPost("sensorsImageryPost");
+
+        public String value;
+
+        methods(String value) {
+            this.value = value;
+        }
+    }
 }
 

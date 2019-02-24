@@ -1,5 +1,6 @@
 package org.cgoro.rpas.dc.demo.simulation.camel.route;
 
+import io.swagger.api.FlightApi;
 import io.swagger.model.AircraftPlan;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
 import org.apache.camel.dataformat.bindy.csv.BindyCsvDataFormat;
@@ -28,13 +29,13 @@ public class FlightPlanRouteBuilder extends SpringRouteBuilder {
         from("file:" + missionsFolder + "/" + missionId + "?fileName=" + Constants.AISDATA + ".csv&noop=true")
                 .unmarshal(bindy)
                 .to("flightPlanTransformProcessor")
-                .log("row: ${body}")
                 .process(exchange -> {
                     flightPlanBean.setAircraftPlan((AircraftPlan) exchange.getIn().getBody());
                     flightPlanBean.setInitialized(true);
                 })
                 .log("Flight PlanBean initialized")
-                .setHeader(CxfConstants.OPERATION_NAME, constant("pushAircraftPlannedPath"))
-                .to("flightApiProcessor");
+                .setHeader(CxfConstants.OPERATION_NAME, constant(FlightApi.methods.pushAircraftPlannedPath.value))
+                .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))
+                .to("cxfrs:bean:flightEndpoint?loggingFeatureEnabled=true");
     }
 }

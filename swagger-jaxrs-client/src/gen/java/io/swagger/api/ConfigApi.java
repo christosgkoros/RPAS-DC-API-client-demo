@@ -56,5 +56,16 @@ public interface ConfigApi  {
         @ApiResponse(code = 401, message = "Authentication error"),
         @ApiResponse(code = 403, message = "Expired Token (valid for 24h)/ Finished Mission") })
     public TokenSuccess getMissionToken(@FormParam(value = "lgcs_username")  String lgcsUsername, @FormParam(value = "password")  String password);
+
+    public enum methods {
+        getMissionToken("getMissionToken"),
+        getMissionInfo("getMissionInfo");
+
+        public String value;
+
+        methods(String value) {
+            this.value = value;
+        }
+    }
 }
 

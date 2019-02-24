@@ -105,7 +105,7 @@ public class StatusApiTest {
     @Test
     public void pushAircrafAutonomyTest() throws IOException {
         AircraftAutonomy aircraftAutonomy = objectMapper.readValue(aircraftAutonomyJSON, AircraftAutonomy.class);
-        HttpSuccessAIS response = api.pushAircrafAutonomy(aircraftAutonomy);
+        HttpSuccessAIS response = api.pushAircraftAutonomy(aircraftAutonomy);
         System.out.println(response.toString());
         assertNotNull(response);
 
@@ -124,7 +124,7 @@ public class StatusApiTest {
     @Test
     public void pushAircrafCommTest() throws IOException {
         AircraftComm aircraftComm = objectMapper.readValue(aircraftCommJSON, AircraftComm.class);
-        HttpSuccessAIS response = api.pushAircrafComm(aircraftComm);
+        HttpSuccessAIS response = api.pushAircraftComm(aircraftComm);
         System.out.println(response.toString());
         assertNotNull(response);
 

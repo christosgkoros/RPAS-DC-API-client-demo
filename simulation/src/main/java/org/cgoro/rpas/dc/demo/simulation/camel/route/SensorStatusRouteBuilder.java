@@ -1,5 +1,6 @@
 package org.cgoro.rpas.dc.demo.simulation.camel.route;
 
+import io.swagger.api.SensorsApi;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
 import org.apache.camel.spring.SpringRouteBuilder;
 import org.springframework.stereotype.Component;
@@ -14,8 +15,9 @@ public class SensorStatusRouteBuilder extends SpringRouteBuilder {
 
         from("quartz://sensorStatusPoller?cron=" + SENSOR_STATUS_CRON)
                 .to("sensorStatusTransformProcessor")
-                .setHeader(CxfConstants.OPERATION_NAME, constant("pushStatus"))
-                .to("sensorApiProcessor");
+                .setHeader(CxfConstants.OPERATION_NAME, constant(SensorsApi.methods.pushStatus.value))
+                .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))
+                .to("cxfrs:bean:sensorsEndpoint?loggingFeatureEnabled=true");
 
     }
 }

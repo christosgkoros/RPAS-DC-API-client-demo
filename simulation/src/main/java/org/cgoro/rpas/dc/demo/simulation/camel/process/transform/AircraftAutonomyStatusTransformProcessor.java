@@ -18,8 +18,8 @@ public class AircraftAutonomyStatusTransformProcessor implements Processor {
     public void process(Exchange exchange) throws Exception {
 
        AircraftAutonomy autonomy = new AircraftAutonomy()
-                .estimateDistanceAutonomy(flightPositionBean.getDistanceAutonomy())
-                .estimateTimeAutonomy(flightPositionBean.getTimeAutonomy())
+                .estimateDistanceAutonomy(Integer.valueOf(flightPositionBean.getDistanceAutonomy()))
+                .estimateTimeAutonomy(Integer.valueOf(flightPositionBean.getTimeAutonomy()))
                 .timestamp(Util.getMicroTimestamp());
        exchange.getOut().setBody(autonomy);
     }
