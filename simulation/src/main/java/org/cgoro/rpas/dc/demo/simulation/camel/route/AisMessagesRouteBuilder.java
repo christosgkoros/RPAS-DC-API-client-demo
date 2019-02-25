@@ -32,7 +32,7 @@ public class AisMessagesRouteBuilder extends SpringRouteBuilder {
                 .process(exchange -> exchange.getOut().setBody(String.format(Constants.AIS_MESSAGE_PAYLOAD, String.valueOf(Instant.now().getEpochSecond()))))
                 .setHeader(CxfConstants.OPERATION_NAME, constant(SensorsApi.methods.pushAIS))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))
-                .to("cxfrs:bean:sensorsEndpoint?loggingFeatureEnabled=true");
+                .to("cxfrs:bean:sensorsEndpoint");
 
     }
 }

@@ -81,7 +81,7 @@ public class StatusApiTest {
      *
      * As the STANAG 4609 streams are sent over UDP protocol, there is no return status to check if the streams are correctly received. The object of this web service is to enable SP to check if these streams are well received by the RPAS DC. There is one status per stream sensor configured for the current mission. 
      *
-     * @throws ApiException
+     * @throws
      *          if the Api call fails
      */
     @Test
@@ -99,7 +99,7 @@ public class StatusApiTest {
      *
      * This web service allows the end user to have information on the autonomy of the RPAS. Depending on the autonomy displayed, the user will know if the scope of the mission can be extended or vice-versa.  The message includes the estimated remaining flight time and distance. It shall be sent at a rate of 1 message per minute. 
      *
-     * @throws ApiException
+     * @throws
      *          if the Api call fails
      */
     @Test
@@ -118,7 +118,7 @@ public class StatusApiTest {
      *
      * The interest of this WS is to know from end user side what is the communication channel used between RPAS and LGCS (RADIO or SATCOM) and what is the signal quality of this communication channel. It will enable end users to better understand why the video stream is degraded for example.  It should be updated every minute, and as soon as the communication channel changes from RADIO to SATCOM for instance. 
      *
-     * @throws ApiException
+     * @throws
      *          if the Api call fails
      */
     @Test

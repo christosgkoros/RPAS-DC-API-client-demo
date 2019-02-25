@@ -1,6 +1,7 @@
 package org.cgoro.rpas.dc.demo.simulation.camel.route;
 
 import io.swagger.api.SensorsApi;
+import org.apache.camel.LoggingLevel;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
 import org.apache.camel.dataformat.bindy.csv.BindyCsvDataFormat;
 import org.apache.camel.spi.DataFormat;
@@ -20,10 +21,15 @@ public class GasMeasurementsRouteBuilder extends SpringRouteBuilder {
     private String missionsFolder;
 
     @Autowired
-    String apiToken;
+    private String apiToken;
 
     public void configure() {
         DataFormat bindy = new BindyCsvDataFormat(Measurement.class);
+
+        onException(Exception.class)
+                .handled(true)
+                .log(LoggingLevel.ERROR, "${exception.message}");
+
         from("file:" + missionsFolder + "/" + missionId + "?fileName=" + Constants.MEASUREMENTS + ".csv&noop=true")
                 //start polling the measurements and syncing
                 .startupOrder(3)
@@ -42,7 +48,8 @@ public class GasMeasurementsRouteBuilder extends SpringRouteBuilder {
                 .to("gasMeasurementTransformProcessor")
                 .setHeader(CxfConstants.OPERATION_NAME, constant(SensorsApi.methods.pushGasMeasurements.value))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))
-                .to("cxfrs:bean:sensorsEndpoint");
+                .setHeader(CxfConstants.CAMEL_CXF_RS_THROW_EXCEPTION_ON_FAILURE, constant(Boolean.FALSE))
+                .to("cxfrs:bean:sensorsEndpoint?loggingFeatureEnabled=true&synchronous=false");
     }
 
 }

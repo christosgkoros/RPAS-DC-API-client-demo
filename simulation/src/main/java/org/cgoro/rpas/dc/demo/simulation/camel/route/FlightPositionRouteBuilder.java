@@ -26,11 +26,11 @@ public class FlightPositionRouteBuilder extends SpringRouteBuilder {
                 .startupOrder(2)
                 .process(exchange -> {
                     if (flightPlanBean.isInitialized()) {
-                        exchange.getOut().setHeader("flightPlanBeanIsInitialized", true);
+                        exchange.getOut().setHeader("flightPlanBeanIsInitialized", Boolean.TRUE);
                     }
                 })
                 .choice()
-                    .when(header("flightPlanBeanIsInitialized").isEqualTo(true))
+                    .when(header("flightPlanBeanIsInitialized").isEqualTo(Boolean.TRUE))
                     .to("direct://pollPosition")
                 .otherwise()
                     .log("Flight plan not initialized");
@@ -39,7 +39,7 @@ public class FlightPositionRouteBuilder extends SpringRouteBuilder {
                 .to("aircraftPositionTransformProcessor")
                 .setHeader(CxfConstants.OPERATION_NAME, constant(FlightApi.methods.pushAircraftPosition.value))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))
-                .to("cxfrs:bean:flightEndpoint")
-                .log("position pushed");
+                .setHeader(CxfConstants.CAMEL_CXF_RS_THROW_EXCEPTION_ON_FAILURE, constant(Boolean.FALSE))
+                .to("cxfrs:bean:flightEndpoint?synchronous=false");
     }
 }

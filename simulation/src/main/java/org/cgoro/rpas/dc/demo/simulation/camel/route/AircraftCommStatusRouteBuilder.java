@@ -18,7 +18,7 @@ public class AircraftCommStatusRouteBuilder extends SpringRouteBuilder {
                 .to("aircraftCommStatusTransformProcessor")
                 .setHeader(CxfConstants.OPERATION_NAME, constant(StatusApi.methods.pushAircraftComm.value))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))
-                .to("cxfrs:bean:statusEndpoint?loggingFeatureEnabled=true");
+                .to("cxfrs:bean:statusEndpoint");
 
     }
 }

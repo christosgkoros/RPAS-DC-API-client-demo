@@ -88,7 +88,7 @@ public class ReportsApiTest {
      *
      * For OP06/Lot2, in addition to sending continuous gas measurements (refer to /sensor/gasmeasurements), the provider shall send \&quot;Ship Emissions Reports\&quot; once per ship analyzed. This ship emissions report contains the sulphur percentage value in the fuel (%) and NOx emission (g/kWh). These consolidated values are calculated from the continuous measurements taken over the vessel plume. The reports shall be sent as soon as they are available during the mission. 
      *
-     * @throws ApiException
+     * @throws
      *          if the Api call fails
      */
     @Test
@@ -121,7 +121,7 @@ public class ReportsApiTest {
      *
      * The objective of this web service is to provide means to the Service Provider to share in a generic way annotations (point, polygons etc..) with the end users. The annotations sent through this webservice are displayed at the level of the RPAS-DC web interface. The Service Provider shall use this web service to report on any object (point) or geographic area (polygon) of interest, such as OilSpills, Mobile Frequency Detection, areas of interest, target of interest, location, etc. The annotations, in addition to provide geometry, are timestamped and may include comments and/or additional data which can be appended depending on the type of annotation reported.  Each annotation has an \&quot;id\&quot;. The service providers can use this field to update previous annotations which have changed overtime by sending an annotation message with the same id. This will replace the previous annotation at the level of the RPAS-DC. 
      *
-     * @throws ApiException
+     * @throws
      *          if the Api call fails
      */
     @Test

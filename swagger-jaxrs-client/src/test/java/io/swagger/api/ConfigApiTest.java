@@ -83,7 +83,7 @@ public class ConfigApiTest {
      *
      * The interest of this web service is to get all information concerning the current on-going mission directly, without connecting to the RPASDC Web user interface. It can be used to get the chatroom name, the link to mission ftp folder to release files, or the RPAS configuration status, to check which sensors are declared for that mission. 
      *
-     * @throws ApiException
+     * @throws
      *          if the Api call fails
      */
     @Test
@@ -104,7 +104,7 @@ public class ConfigApiTest {
      *
      * In order to secure the connection to the different WS, an authentication token is needed for all web services. The token is specific per LGCS and per on-going mission. Therefore, the token expires as soon as the mission status changes to \&quot;finished\&quot; or \&quot;aborted\&quot;.  To get the token, the SP shall know the LGCS username/password.  If there is no \&quot;on-going\&quot; mission declared for the LGCS identified by username/password, an error will be raised (HTTP Status 400 with error message). Note that this token can be retrieved directly from the Web User interface of RPAS DC. 
      *
-     * @throws ApiException
+     * @throws
      *          if the Api call fails
      */
     @Test

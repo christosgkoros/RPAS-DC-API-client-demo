@@ -23,10 +23,11 @@ import java.util.Map;
 @Configuration
 public class ApiConfiguration {
 
+    private static final String BEARER = "Bearer ";
     private String baseAddress;
     private String token;
-    List providers;
-    Map<String, String> headers;
+    private List providers;
+    private Map<String, String> headers;
 
     public ApiConfiguration(@Value(value = "${cxf.jaxrs.client.address}") String baseAddress,
                             @Value(value = "${mission.gs.username}") String username,
@@ -37,7 +38,7 @@ public class ApiConfiguration {
         TokenSuccess tokenSuccess = api.getMissionToken(username, password);
         this.token = tokenSuccess.getJwt();
         this.headers = new HashMap<>();
-        this.headers.put(HttpHeaders.AUTHORIZATION, "Bearer " + this.token);
+        this.headers.put(HttpHeaders.AUTHORIZATION, BEARER + this.token);
     }
 
     @Bean
@@ -56,7 +57,7 @@ public class ApiConfiguration {
     ConfigApi configApi() {
         ConfigApi api =  JAXRSClientFactory.create(baseAddress, ConfigApi.class, providers);
         Client client = WebClient.client(api);
-        client.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+        client.header(HttpHeaders.AUTHORIZATION, BEARER + token);
         return api;
     }
 
@@ -98,7 +99,7 @@ public class ApiConfiguration {
     StatusApi statusApi() {
         StatusApi api = JAXRSClientFactory.create(baseAddress, StatusApi.class, providers);
         Client client = WebClient.client(api);
-        client.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+        client.header(HttpHeaders.AUTHORIZATION, BEARER + token);
         return api;
     }
 
