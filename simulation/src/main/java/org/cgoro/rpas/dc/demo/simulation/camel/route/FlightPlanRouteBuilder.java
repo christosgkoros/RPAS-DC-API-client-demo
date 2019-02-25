@@ -27,6 +27,8 @@ public class FlightPlanRouteBuilder extends SpringRouteBuilder {
     public void configure() {
         DataFormat bindy = new BindyCsvDataFormat(AisData.class);
         from("file:" + missionsFolder + "/" + missionId + "?fileName=" + Constants.AISDATA + ".csv&noop=true")
+                //flight plan declare first
+                .startupOrder(1)
                 .unmarshal(bindy)
                 .to("flightPlanTransformProcessor")
                 .process(exchange -> {

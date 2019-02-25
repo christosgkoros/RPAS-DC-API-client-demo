@@ -21,6 +21,7 @@ public class AircraftAutonomyStatusRouteBuilder extends SpringRouteBuilder {
     public void configure() throws Exception {
 
         from("quartz://aircraftAutonomyStatusPoller?cron=" + AIRCRAFT_AUTONOMY_STATUS_CRON)
+                .startupOrder(6)
                 .process(this::updateAutonomyStatus)
                 .to("aircraftAutonomyStatusTransformProcessor")
                 .setHeader(CxfConstants.OPERATION_NAME, constant(StatusApi.methods.pushAircraftAutonomy.value))

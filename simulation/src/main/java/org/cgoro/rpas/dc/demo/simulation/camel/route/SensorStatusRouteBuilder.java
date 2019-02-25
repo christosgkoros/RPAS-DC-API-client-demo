@@ -14,6 +14,7 @@ public class SensorStatusRouteBuilder extends SpringRouteBuilder {
     public void configure() throws Exception {
 
         from("quartz://sensorStatusPoller?cron=" + SENSOR_STATUS_CRON)
+                .startupOrder(4)
                 .to("sensorStatusTransformProcessor")
                 .setHeader(CxfConstants.OPERATION_NAME, constant(SensorsApi.methods.pushStatus.value))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))

@@ -22,6 +22,8 @@ public class FlightPositionRouteBuilder extends SpringRouteBuilder {
 
         //from("quartz://flightPositionPoller?cron=* * * * * ? *")
         from("direct://flightPosition")
+                //flight position poller setup
+                .startupOrder(2)
                 .process(exchange -> {
                     if (flightPlanBean.isInitialized()) {
                         exchange.getOut().setHeader("flightPlanBeanIsInitialized", true);

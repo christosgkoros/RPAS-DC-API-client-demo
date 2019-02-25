@@ -25,6 +25,8 @@ public class GasMeasurementsRouteBuilder extends SpringRouteBuilder {
     public void configure() {
         DataFormat bindy = new BindyCsvDataFormat(Measurement.class);
         from("file:" + missionsFolder + "/" + missionId + "?fileName=" + Constants.MEASUREMENTS + ".csv&noop=true")
+                //start polling the measurements and syncing
+                .startupOrder(3)
                 .unmarshal(bindy)
                 .split(body())
                 .streaming()
