@@ -20,9 +20,6 @@ public class GasMeasurementsRouteBuilder extends SpringRouteBuilder {
     @Value(value = "${mission.folder}")
     private String missionsFolder;
 
-    @Autowired
-    private String apiToken;
-
     public void configure() {
         DataFormat bindy = new BindyCsvDataFormat(Measurement.class);
 

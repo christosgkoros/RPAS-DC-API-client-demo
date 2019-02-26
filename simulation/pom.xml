@@ -41,6 +41,12 @@
 			<version>1.0.0</version>
 		</dependency>
 
+		<!-- Sprinb Boot -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
 		<!--Camel-->
 		<dependency>
 			<groupId>org.apache.camel</groupId>
