@@ -56,16 +56,15 @@ public class FlightApiTest {
     private FlightApi api;
     private ObjectMapper objectMapper;
 
-    private static final String token = "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJwb3J0cyI6W1siSVIiLCI2MDM0Il0sWyJFTyIsIjYwMzMiXV0sImV4cCI6MTU1MDY2MDY0MiwicGF0aCI6Ii9mdHBfZGF0YS9kYXRhL0RlcGxveW1lbnRfQUxUVVNfTU9ENi9NaXNzaW9uXzEyMzQ1IiwidG9waWNzIjpbImFpc19wb3NfdmlkZW8iLCJmb290cHJpbnQiLCJzdWxwaHVyX3ZpZGVvIiwiYWlzX3N0YXRpYyIsImZsaWdodHBhdGgiLCJiYW5kd2l0aCIsInBheWxvYWQiLCJmbGlnaHRfcGxhbl92aWRlbyIsInRpbWVzdGFtcCIsImZvb3RwcmludF92aWRlbyIsInRhcmdldCIsInNlbnNvciIsImdlb21ldHJ5X3ZpZGVvIiwidmlkZW8iLCJlcGlyYl92aWRlbyJdLCJpZCI6ODIsImxvZ2luIjoiYWx0dXNfbGdjc18xIiwibWlzc2lvbl9pZCI6NjkyfQ.JNp2MaFjdUgoYBiPNjgWix72smFRzryZrGi7a42nQ5bCQh_1TsL_UyG2UxKuRvbLjYd9bVYZ7IZHXxdB5CxxKg";
-
+    private static final String token = "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJwb3J0cyI6W1siRU8iLCI2MDMzIl0sWyJJUiIsIjYwMzQiXV0sIm1pc3Npb25faWQiOjczNywidG9waWNzIjpbInBheWxvYWQiLCJ2aWRlbyIsImZsaWdodHBhdGgiLCJmb290cHJpbnRfdmlkZW8iLCJ0aW1lc3RhbXAiLCJzZW5zb3IiLCJiYW5kd2l0aCIsImZvb3RwcmludCIsImdlb21ldHJ5X3ZpZGVvIiwiZXBpcmJfdmlkZW8iLCJhaXNfc3RhdGljIiwiYWlzX3Bvc192aWRlbyIsInN1bHBodXJfdmlkZW8iLCJmbGlnaHRfcGxhbl92aWRlbyIsInRhcmdldCJdLCJsb2dpbiI6ImFsdHVzX2xnY3NfMSIsImlkIjo4MiwiZXhwIjoxNTUxMzQ2NTAyLCJwYXRoIjoiL2Z0cF9kYXRhL2RhdGEvRGVwbG95bWVudF9BTFRVU19NT0Q2L01pc3Npb25fNzcifQ.KxvFswCHtYwK5xBOQtDHIloF4PF7RmMeivs_gFxFfmMUOkhyj_whPExxVbDAWuRb70ozAxW1beOKklxTWB3BqQ";
     @Before
     public void setup() {
         JacksonJsonProvider provider = new JacksonJsonProvider();
         List providers = new ArrayList();
         providers.add(provider);
         
-        api = JAXRSClientFactory.create("http://localhost:8080/rtapi/v0", FlightApi.class, providers);
-        //api = JAXRSClientFactory.create("https://rpas-qo.cls.fr/rtapi/v0", FlightApi.class, providers);
+        //api = JAXRSClientFactory.create("http://localhost:8080/rtapi/v0", FlightApi.class, providers);
+        api = JAXRSClientFactory.create("https://rpas-qo.cls.fr/rtapi/v0", FlightApi.class, providers);
         org.apache.cxf.jaxrs.client.Client client = WebClient.client(api);
         client.header("Authorization", "Bearer "+token);
 
@@ -105,6 +104,7 @@ public class FlightApiTest {
     public void pushAircraftPositionTest() throws IOException {
 
         AircraftPosition aircraftPosition = objectMapper.readValue(aircraftPositionJSON,AircraftPosition.class);
+        System.out.println(aircraftPosition.toString());
         HttpSuccessAIS response = api.pushAircraftPosition(aircraftPosition);
         assertNotNull(response);
         System.out.println(response.toString());

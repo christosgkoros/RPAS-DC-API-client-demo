@@ -12,7 +12,6 @@ public class SimulationApplication {
 	//pending WS
 	//TODO: /sensors/imagery (multipart)
 	//TODO: /reports/shipemmisions (multipart)
-	//TODO: /reports/annotations (bad request)
 	//Pending general
 	//TODO: get sync via telemetry data and not measurements
 	//TODO: split integration routes from ingestion routes to different modules
