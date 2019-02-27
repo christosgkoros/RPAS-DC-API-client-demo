@@ -27,8 +27,7 @@ package io.swagger.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider;
-import io.swagger.model.AnnotationReport;
-import io.swagger.model.HttpSuccessAIS;
+import io.swagger.model.*;
 import org.apache.cxf.helpers.IOUtils;
 import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
 import org.apache.cxf.jaxrs.client.WebClient;
@@ -41,10 +40,13 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertNotNull;
 
@@ -62,8 +64,7 @@ public class ReportsApiTest {
     private ReportsApi api;
 
     private ObjectMapper objectMapper;
-    private static final String token = "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJwb3J0cyI6W1siSVIiLCI2MDM0Il0sWyJFTyIsIjYwMzMiXV0sImV4cCI6MTU1MDY2MDY0MiwicGF0aCI6Ii9mdHBfZGF0YS9kYXRhL0RlcGxveW1lbnRfQUxUVVNfTU9ENi9NaXNzaW9uXzEyMzQ1IiwidG9waWNzIjpbImFpc19wb3NfdmlkZW8iLCJmb290cHJpbnQiLCJzdWxwaHVyX3ZpZGVvIiwiYWlzX3N0YXRpYyIsImZsaWdodHBhdGgiLCJiYW5kd2l0aCIsInBheWxvYWQiLCJmbGlnaHRfcGxhbl92aWRlbyIsInRpbWVzdGFtcCIsImZvb3RwcmludF92aWRlbyIsInRhcmdldCIsInNlbnNvciIsImdlb21ldHJ5X3ZpZGVvIiwidmlkZW8iLCJlcGlyYl92aWRlbyJdLCJpZCI6ODIsImxvZ2luIjoiYWx0dXNfbGdjc18xIiwibWlzc2lvbl9pZCI6NjkyfQ.JNp2MaFjdUgoYBiPNjgWix72smFRzryZrGi7a42nQ5bCQh_1TsL_UyG2UxKuRvbLjYd9bVYZ7IZHXxdB5CxxKg";
-
+    private static final String token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJpZCI6ODIsIm1pc3Npb25faWQiOjcyMywicG9ydHMiOltbIkVPIiwiNjAzMyJdLFsiSVIiLCI2MDM0Il1dLCJwYXRoIjoiL2Z0cF9kYXRhL2RhdGEvRGVwbG95bWVudF9BTFRVU19NT0Q2L01pc3Npb25fNjYiLCJsb2dpbiI6ImFsdHVzX2xnY3NfMSIsInRvcGljcyI6WyJmbGlnaHRwYXRoIiwic2Vuc29yIiwiZmxpZ2h0X3BsYW5fdmlkZW8iLCJhaXNfcG9zX3ZpZGVvIiwic3VscGh1cl92aWRlbyIsImFpc19zdGF0aWMiLCJ2aWRlbyIsImJhbmR3aXRoIiwicGF5bG9hZCIsImVwaXJiX3ZpZGVvIiwidGFyZ2V0IiwiZm9vdHByaW50X3ZpZGVvIiwidGltZXN0YW1wIiwiZ2VvbWV0cnlfdmlkZW8iLCJmb290cHJpbnQiXSwiZXhwIjoxNTUxMjAzMzQ2fQ.ereHAgUUjUFXhds0evrKQQLxgXvHVKDlnWVisdXOEKw_lu11BNG-hzQW-1hpfsC2unIURQr7vZayydGNzcSr0w";
 
     @Before
     public void setup() {
@@ -77,7 +78,6 @@ public class ReportsApiTest {
         //api = JAXRSClientFactory.create("https://rpas-qo.cls.fr/rtapi/v0", ReportsApi.class, providers);
         org.apache.cxf.jaxrs.client.Client client = WebClient.client(api);
         client.header("Authorization", "Bearer "+token);
-
 
         objectMapper = new ObjectMapper();
     }
@@ -93,16 +93,30 @@ public class ReportsApiTest {
      */
     @Test
     public void pushEmissionsReportTest() throws IOException {
-        String shipemissionsReport = "missionReport";
+        ShipEmissionsReport shipemissionsReport = new ShipEmissionsReport().comment("this is a report")
+                .dateTimeOfObs(TimeUnit.SECONDS.toMicros(Instant.now().getEpochSecond()) + TimeUnit.NANOSECONDS.toMicros(Instant.now().getNano()))
+                .noxEmission(0.5f).noxMeasurementUncertainty(0.2f).numberOfMeasurements(100).observationLatitude(31.343344f).observationLongitude(32.32131f)
+                .positionInSeca(true).positionInPort(true).qualityScore(32f).sulphurMeasurementUncertainty(0.31f).sulphurPercentage(0.1f)
+                .vesselInformation(new ShipEmissionsReportVesselInformation().callsign("callsign")
+                    .flag("flag")
+                    .imo(1)
+                    .mmsi(2)
+                    .name("name")
+                ).gasMeasurements(new ShipEmissionsReportGasMeasurements().co2(new ConcentrationDesc().accuracy(BigDecimal.TEN).value(BigDecimal.ONE))
+                    .NO(new ConcentrationDesc().accuracy(BigDecimal.TEN).value(BigDecimal.ZERO))
+                    .so2(new ConcentrationDesc().accuracy(BigDecimal.TEN).value(BigDecimal.ZERO))
+                    .no2(new ConcentrationDesc().accuracy(BigDecimal.TEN).value(BigDecimal.ZERO))
+                );
         org.apache.cxf.jaxrs.ext.multipart.Attachment pdfReport = new Attachment("pdf_file","application/pdf",this.getClass().getResourceAsStream("/git-cheatsheet-EN-white.pdf"));
         List<Attachment> attachmentList = new LinkedList<>();
-        attachmentList.add(new Attachment("shipemissions_report", MediaType.TEXT_PLAIN, shipemissionsReport));
+        attachmentList.add(new Attachment("shipemissions_report", MediaType.TEXT_PLAIN, shipemissionsReport.toString()));
         attachmentList.add(pdfReport);
         MultipartBody body = new MultipartBody(attachmentList, true);
+        System.out.println(shipemissionsReport.toString());
         try {
         HttpSuccessAIS response = api.pushEmissionsReport(body);
             assertNotNull(response);
-            System.out.println(response.toString());
+            //System.out.println(response.toString());
     } catch (
     WebApplicationException e) {
         String theString = IOUtils.toString((InputStream) e.getResponse().getEntity(), StandardCharsets.UTF_8.name());
@@ -126,7 +140,15 @@ public class ReportsApiTest {
      */
     @Test
     public void reportsAnnotationPostTest() throws IOException {
-        AnnotationReport annotationReport = objectMapper.readValue(reportsAnnotationJSON,AnnotationReport.class);
+        AnnotationReport annotationReport = new AnnotationReport()
+                .type(AnnotationReport.TypeEnum.FEATURE)
+                .geometry("")
+                .properties(new AnnotationReportProperties().id("EloPolygon")
+                    .timestamp(TimeUnit.SECONDS.toMicros(Instant.now().getEpochSecond()) + TimeUnit.NANOSECONDS.toMicros(Instant.now().getNano()))
+                    .label("polystring")
+                    .extraData("")
+                    .comment("comment")
+                );
         try {
             HttpSuccessAIS response = api.reportsAnnotationPost(annotationReport);
             assertNotNull(response);

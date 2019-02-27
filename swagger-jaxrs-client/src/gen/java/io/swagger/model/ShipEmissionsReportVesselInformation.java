@@ -141,13 +141,13 @@ public class ShipEmissionsReportVesselInformation  {
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class ShipEmissionsReportVesselInformation {\n");
+    sb.append("    {\n");
     
-    sb.append("    imo: ").append(toIndentedString(imo)).append("\n");
-    sb.append("    mmsi: ").append(toIndentedString(mmsi)).append("\n");
-    sb.append("    name: ").append(toIndentedString(name)).append("\n");
-    sb.append("    callsign: ").append(toIndentedString(callsign)).append("\n");
-    sb.append("    flag: ").append(toIndentedString(flag)).append("\n");
+    sb.append("    \"imo\": ").append(toIndentedString(imo)).append(",\n");
+    sb.append("    \"mmsi\": ").append(toIndentedString(mmsi)).append(",\n");
+    sb.append("    \"name\": \"").append(toIndentedString(name)).append("\",\n");
+    sb.append("    \"callsign\": \"").append(toIndentedString(callsign)).append("\",\n");
+    sb.append("    \"flag\": \"").append(toIndentedString(flag)).append("\"\n");
     sb.append("}");
     return sb.toString();
   }

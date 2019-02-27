@@ -349,22 +349,21 @@ public class ShipEmissionsReport  {
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class ShipEmissionsReport {\n");
-    
-    sb.append("    dateTimeOfObs: ").append(toIndentedString(dateTimeOfObs)).append("\n");
-    sb.append("    vesselInformation: ").append(toIndentedString(vesselInformation)).append("\n");
-    sb.append("    observationLatitude: ").append(toIndentedString(observationLatitude)).append("\n");
-    sb.append("    observationLongitude: ").append(toIndentedString(observationLongitude)).append("\n");
-    sb.append("    positionInSeca: ").append(toIndentedString(positionInSeca)).append("\n");
-    sb.append("    positionInPort: ").append(toIndentedString(positionInPort)).append("\n");
-    sb.append("    numberOfMeasurements: ").append(toIndentedString(numberOfMeasurements)).append("\n");
-    sb.append("    sulphurPercentage: ").append(toIndentedString(sulphurPercentage)).append("\n");
-    sb.append("    sulphurMeasurementUncertainty: ").append(toIndentedString(sulphurMeasurementUncertainty)).append("\n");
-    sb.append("    noxEmission: ").append(toIndentedString(noxEmission)).append("\n");
-    sb.append("    noxMeasurementUncertainty: ").append(toIndentedString(noxMeasurementUncertainty)).append("\n");
-    sb.append("    qualityScore: ").append(toIndentedString(qualityScore)).append("\n");
-    sb.append("    gasMeasurements: ").append(toIndentedString(gasMeasurements)).append("\n");
-    sb.append("    comment: ").append(toIndentedString(comment)).append("\n");
+    sb.append("{\n");
+    sb.append("    \"dateTimeOfObs\": ").append(toIndentedString(dateTimeOfObs)).append(",\n");
+    sb.append("    \"vesselInformation\": ").append(toIndentedString(vesselInformation)).append(",\n");
+    sb.append("    \"observationLatitude\": ").append(toIndentedString(observationLatitude)).append(",\n");
+    sb.append("    \"observationLongitude\": ").append(toIndentedString(observationLongitude)).append(",\n");
+    sb.append("    \"positionInSeca\": ").append(toIndentedString(positionInSeca)).append(",\n");
+    sb.append("    \"positionInPort\": ").append(toIndentedString(positionInPort)).append(",\n");
+    sb.append("    \"numberOfMeasurements\": ").append(toIndentedString(numberOfMeasurements)).append(",\n");
+    sb.append("    \"sulphurPercentage\": ").append(toIndentedString(sulphurPercentage)).append(",\n");
+    sb.append("    \"sulphurMeasurementUncertainty\": ").append(toIndentedString(sulphurMeasurementUncertainty)).append(",\n");
+    sb.append("    \"noxEmission\": ").append(toIndentedString(noxEmission)).append(",\n");
+    sb.append("    \"noxMeasurementUncertainty\": ").append(toIndentedString(noxMeasurementUncertainty)).append(",\n");
+    sb.append("    \"qualityScore\": ").append(toIndentedString(qualityScore)).append(",\n");
+    sb.append("    \"gasMeasurements\": ").append(toIndentedString(gasMeasurements)).append(",\n");
+    sb.append("    \"comment\": \"").append(toIndentedString(comment)).append("\"\n");
     sb.append("}");
     return sb.toString();
   }

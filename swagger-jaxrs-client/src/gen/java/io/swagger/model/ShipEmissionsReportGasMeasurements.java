@@ -106,12 +106,12 @@ public class ShipEmissionsReportGasMeasurements  {
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class ShipEmissionsReportGasMeasurements {\n");
+    sb.append("{\n");
     
-    sb.append("    so2: ").append(toIndentedString(so2)).append("\n");
-    sb.append("    co2: ").append(toIndentedString(co2)).append("\n");
-    sb.append("    NO: ").append(toIndentedString(NO)).append("\n");
-    sb.append("    no2: ").append(toIndentedString(no2)).append("\n");
+    sb.append("    \"so2\": ").append(toIndentedString(so2)).append(",\n");
+    sb.append("    \"co2\": ").append(toIndentedString(co2)).append(",\n");
+    sb.append("    \"NO\": ").append(toIndentedString(NO)).append(",\n");
+    sb.append("    \"no2\": ").append(toIndentedString(no2)).append("\n");
     sb.append("}");
     return sb.toString();
   }

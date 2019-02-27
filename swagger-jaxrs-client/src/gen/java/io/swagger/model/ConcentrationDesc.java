@@ -64,10 +64,10 @@ public class ConcentrationDesc  {
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class ConcentrationDesc {\n");
+    sb.append("{\n");
     
-    sb.append("    value: ").append(toIndentedString(value)).append("\n");
-    sb.append("    accuracy: ").append(toIndentedString(accuracy)).append("\n");
+    sb.append("    \"value\": ").append(toIndentedString(value)).append(",\n");
+    sb.append("    \"accuracy\": ").append(toIndentedString(accuracy)).append("\n");
     sb.append("}");
     return sb.toString();
   }
