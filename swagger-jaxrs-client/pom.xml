@@ -8,12 +8,21 @@
     </parent>
   <groupId>org.cgoro.rpas.dc.demo</groupId>
   <artifactId>swagger-jaxrs-client</artifactId>
-  <packaging>jar</packaging>
+  <packaging>war</packaging>
   <name>swagger-jaxrs-client</name>
   <description>Introduction &#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;  This specification describes the different webservices of the RPAS DC real-time API which are made available to the SPs. This interface shall be used to send additional RPAS mission data complementing the STANAG 4609 interface.  ![sequence diagram about use of real-time api](./mission_sequence.png \&quot;Sequence diagram about use of real-time api\&quot;) </description>
   <build>
     <sourceDirectory>src/main/java</sourceDirectory>
     <plugins>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>2.22.0</version>
+        <configuration>
+          <excludes>
+            <exclude>**/*ApiIT</exclude>
+          </excludes>
+        </configuration>
+      </plugin>
       <plugin>
         <artifactId>maven-failsafe-plugin</artifactId>
         <version>2.6</version>
@@ -29,18 +38,13 @@
       <plugin>
         <groupId>org.eclipse.jetty</groupId>
         <artifactId>jetty-maven-plugin</artifactId>
-        <version>${jetty-version}</version>
+        <version>9.4.11.v20180605</version>
         <configuration>
-          <webApp>
-            <contextPath>/</contextPath>
-          </webApp>
-          <webAppSourceDirectory>target/${project.artifactId}-${project.version}</webAppSourceDirectory>
-          <stopPort>8079</stopPort>
-          <stopKey>stopit</stopKey>
           <httpConnector>
             <port>8080</port>
-            <idleTimeout>60000</idleTimeout>
           </httpConnector>
+          <stopKey>quit</stopKey>
+          <stopPort>9000</stopPort>
         </configuration>
         <executions>
           <execution>
@@ -49,9 +53,6 @@
             <goals>
               <goal>start</goal>
             </goals>
-            <configuration>
-              <scanIntervalSeconds>0</scanIntervalSeconds>
-            </configuration>
           </execution>
           <execution>
             <id>stop-jetty</id>
@@ -87,6 +88,7 @@
         <artifactId>maven-war-plugin</artifactId>
         <version>3.1.0</version>
         <configuration>
+           <attachClasses>true</attachClasses>
            <failOnMissingWebXml>false</failOnMissingWebXml>
         </configuration>
     </plugin>

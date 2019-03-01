@@ -28,7 +28,7 @@ import io.swagger.annotations.Api;
  * <p>Introduction ============  This specification describes the different webservices of the RPAS DC real-time API which are made available to the SPs. This interface shall be used to send additional RPAS mission data complementing the STANAG 4609 interface.  ![sequence diagram about use of real-time api](./mission_sequence.png \"Sequence diagram about use of real-time api\") 
  *
  */
-public class SensorsApiServiceImpl  {
+public class SensorsApiServiceImpl implements SensorsApi  {
     /**
      * Push newly received AIS messages
      *

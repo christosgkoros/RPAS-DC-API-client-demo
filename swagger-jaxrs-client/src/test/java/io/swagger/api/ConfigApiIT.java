@@ -33,6 +33,7 @@ import org.apache.cxf.jaxrs.client.ClientConfiguration;
 import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
 import org.apache.cxf.jaxrs.client.WebClient;
 import org.apache.cxf.jaxrs.provider.FormEncodingProvider;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -53,7 +54,7 @@ import java.util.List;
  *
  * API tests for ConfigApi 
  */
-public class ConfigApiTest {
+public class ConfigApiIT {
 
 
     private ConfigApi api;
@@ -88,14 +89,14 @@ public class ConfigApiTest {
      */
     @Test
     public void getMissionInfoTest() throws IOException {
-        try {
+        //try {
             MissionInfo response = api.getMissionInfo();
-            //assertNotNull(response);
+            Assert.assertNotNull(response);
             System.out.println(response.toString());
-        } catch (WebApplicationException e) {
-            String theString = IOUtils.toString((InputStream) e.getResponse().getEntity(), StandardCharsets.UTF_8.name());
-            System.out.println("error pushing gas measurement: " + theString);
-        }
+        //} catch (WebApplicationException e) {
+        //    String theString = IOUtils.toString((InputStream) e.getResponse().getEntity(), StandardCharsets.UTF_8.name());
+        //    System.out.println("error pushing gas measurement: " + theString);
+        //}
         
     }
     
@@ -111,14 +112,14 @@ public class ConfigApiTest {
     public void getMissionTokenTest() throws IOException {
         String lgcsUsername = "user";
         String password = "pass";
-        try {
+        //try {
             TokenSuccess response = api.getMissionToken(lgcsUsername, password);
-            //assertNotNull(response);
+            Assert.assertNotNull(response);
             System.out.println(response.getJwt());
-        } catch (WebApplicationException e) {
-            String theString = IOUtils.toString((InputStream) e.getResponse().getEntity(), StandardCharsets.UTF_8.name());
-            System.out.println("error pushing gas measurement: " + theString);
-        }
+        //} catch (WebApplicationException e) {
+        //    String theString = IOUtils.toString((InputStream) e.getResponse().getEntity(), StandardCharsets.UTF_8.name());
+        //    System.out.println("error pushing gas measurement: " + theString);
+        //}
         
         
     }

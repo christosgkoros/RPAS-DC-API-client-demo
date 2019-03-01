@@ -58,14 +58,13 @@ import static org.junit.Assert.assertNotNull;
  *
  * API tests for ReportsApi 
  */
-public class ReportsApiTest {
+public class ReportsApiIT {
 
 
     private ReportsApi api;
 
     private ObjectMapper objectMapper;
-    private static final String token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJpZCI6ODIsIm1pc3Npb25faWQiOjcyMywicG9ydHMiOltbIkVPIiwiNjAzMyJdLFsiSVIiLCI2MDM0Il1dLCJwYXRoIjoiL2Z0cF9kYXRhL2RhdGEvRGVwbG95bWVudF9BTFRVU19NT0Q2L01pc3Npb25fNjYiLCJsb2dpbiI6ImFsdHVzX2xnY3NfMSIsInRvcGljcyI6WyJmbGlnaHRwYXRoIiwic2Vuc29yIiwiZmxpZ2h0X3BsYW5fdmlkZW8iLCJhaXNfcG9zX3ZpZGVvIiwic3VscGh1cl92aWRlbyIsImFpc19zdGF0aWMiLCJ2aWRlbyIsImJhbmR3aXRoIiwicGF5bG9hZCIsImVwaXJiX3ZpZGVvIiwidGFyZ2V0IiwiZm9vdHByaW50X3ZpZGVvIiwidGltZXN0YW1wIiwiZ2VvbWV0cnlfdmlkZW8iLCJmb290cHJpbnQiXSwiZXhwIjoxNTUxMjAzMzQ2fQ.ereHAgUUjUFXhds0evrKQQLxgXvHVKDlnWVisdXOEKw_lu11BNG-hzQW-1hpfsC2unIURQr7vZayydGNzcSr0w";
-
+    private static final String token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJ0b3BpY3MiOlsiZm9vdHByaW50X3ZpZGVvIiwiYWlzX3N0YXRpYyIsImdlb21ldHJ5X3ZpZGVvIiwic2Vuc29yIiwidGFyZ2V0IiwidmlkZW8iLCJhaXNfcG9zX3ZpZGVvIiwiZXBpcmJfdmlkZW8iLCJmbGlnaHRfcGxhbl92aWRlbyIsImZsaWdodHBhdGgiLCJiYW5kd2l0aCIsInBheWxvYWQiLCJzdWxwaHVyX3ZpZGVvIiwidGltZXN0YW1wIiwiZm9vdHByaW50Il0sIm1pc3Npb25faWQiOjc0NSwicGF0aCI6Ii9mdHBfZGF0YS9kYXRhL0RlcGxveW1lbnRfQUxUVVNfTU9ENi9NaXNzaW9uXzk5IiwiaWQiOjgyLCJleHAiOjE1NTE0MzY4NjEsInBvcnRzIjpbWyJFTyIsIjYwMzMiXSxbIklSIiwiNjAzNCJdXSwibG9naW4iOiJhbHR1c19sZ2NzXzEifQ.21T_DBYsFA7kJQWxC8LRawL3a_0GfgDww8OkVmdiP8zpzcuVX77wqqrT3L3VXK53ouhfzTNFJWcKDyS86gqOwg";
     @Before
     public void setup() {
         JacksonJsonProvider provider = new JacksonJsonProvider();
@@ -96,44 +95,44 @@ public class ReportsApiTest {
         ShipEmissionsReport shipemissionsReport = new ShipEmissionsReport()
                 .comment("F/B HELLENIC SPIRIT")
                 .dateTimeOfObs(TimeUnit.SECONDS.toMicros(Instant.now().getEpochSecond()) + TimeUnit.NANOSECONDS.toMicros(Instant.now().getNano()))
-                .noxEmission(0.5f)
+                .noxEmission(2.34f)
                 .noxMeasurementUncertainty(0.2f)
                 .numberOfMeasurements(5951)
                 .observationLongitude(38.3569f)
                 .observationLatitude(21.4804f)
                 .positionInSeca(true)
-                .positionInPort(true)
-                .qualityScore(32f)
-                .sulphurMeasurementUncertainty(0.31f)
-                .sulphurPercentage(0.1f)
+                .positionInPort(false)
+                .qualityScore(9.36f)
+                .sulphurMeasurementUncertainty(0.2f)
+                .sulphurPercentage(0.12f)
                 .vesselInformation(new ShipEmissionsReportVesselInformation()
                     .callsign("callsign")
-                    .flag("239")
+                    .flag("GR")
                     .imo(1)
                     .mmsi(2)
                     .name("F/B HELLENIC SPIRIT")
                 ).gasMeasurements(new ShipEmissionsReportGasMeasurements()
-                    .co2(new ConcentrationDesc().value(BigDecimal.valueOf(674.651037692)).value(BigDecimal.ONE))
-                    .NO(new ConcentrationDesc().value(BigDecimal.valueOf(0.00598535623765)).value(BigDecimal.ONE))
-                    .so2(new ConcentrationDesc().value(BigDecimal.valueOf(0.00182563852401)).value(BigDecimal.ONE))
-                    .no2(new ConcentrationDesc().value(BigDecimal.valueOf(0.00648813827924)).value(BigDecimal.ONE))
+                    .co2(new ConcentrationDesc().value(BigDecimal.valueOf(674.651037692)).accuracy(BigDecimal.valueOf(0.2)))
+                    .NO(new ConcentrationDesc().value(BigDecimal.valueOf(0.00598535623765)).accuracy(BigDecimal.valueOf(0.2)))
+                    .so2(new ConcentrationDesc().value(BigDecimal.valueOf(0.00182563852401)).accuracy(BigDecimal.valueOf(0.2)))
+                    .no2(new ConcentrationDesc().value(BigDecimal.valueOf(0.00648813827924)).accuracy(BigDecimal.valueOf(0.2)))
                 );
         org.apache.cxf.jaxrs.ext.multipart.Attachment pdfReport = new Attachment("pdf_file","application/pdf",this.getClass().getResourceAsStream("/git-cheatsheet-EN-white.pdf"));
         List<Attachment> attachmentList = new LinkedList<>();
-        attachmentList.add(new Attachment("shipemissions_report", MediaType.TEXT_PLAIN, shipemissionsReport.toString()));
-        attachmentList.add(pdfReport);
+        attachmentList.add(new Attachment("shipemissions_report", MediaType.APPLICATION_JSON, shipemissionsReport.toString()));
+        //attachmentList.add(pdfReport);
         MultipartBody body = new MultipartBody(attachmentList, true);
         System.out.println(shipemissionsReport.toString());
         try {
         HttpSuccessAIS response = api.pushEmissionsReport(body);
             assertNotNull(response);
-            //System.out.println(response.toString());
-    } catch (
-    WebApplicationException e) {
-        String theString = IOUtils.toString((InputStream) e.getResponse().getEntity(), StandardCharsets.UTF_8.name());
-        System.out.println("error pushing gas measurement: " + theString);
-        throw e;
-    }
+            System.out.println(response.toString());
+        } catch (
+        WebApplicationException e) {
+            String theString = IOUtils.toString((InputStream) e.getResponse().getEntity(), StandardCharsets.UTF_8.name());
+            System.out.println("error pushing gas measurement: " + theString);
+            throw e;
+        }
         //HttpSuccess response = api.pushEmissionsReport(shipemissionsReport, pdfReport);
 
 

@@ -57,7 +57,7 @@ import static org.junit.Assert.assertNotNull;
  *
  * API tests for SensorsApi 
  */
-public class SensorsApiTest {
+public class SensorsApiIT {
 
 
     private SensorsApi api;
@@ -175,11 +175,11 @@ public class SensorsApiTest {
         attachments.add(imagery);
         attachments.add(new Attachment("imagery_metadata", MediaType.TEXT_PLAIN, imageryMetadata));
         MultipartBody body = new MultipartBody(attachments);
-        //HttpSuccess response = api.sensorsImageryPost(imagery, imageryMetadata);
+        //HttpSuccessAIS response = api.sensorsImageryPost(imagery, imageryMetadata);
         try {
-            //HttpSuccessAIS response = api.sensorsImageryPost(body);
-            //System.out.println(response.toString());
-            //assertNotNull(response);
+            HttpSuccessAIS response = api.sensorsImageryPost(body);
+            System.out.println(response.toString());
+            assertNotNull(response);
         } catch (WebApplicationException e){
             String theString = IOUtils.toString((InputStream) e.getResponse().getEntity(), StandardCharsets.UTF_8.name());
             System.out.println("error pushing gas measurement: " + theString);

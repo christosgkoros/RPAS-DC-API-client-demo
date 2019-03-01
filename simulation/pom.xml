@@ -39,6 +39,7 @@
 			<groupId>org.cgoro.rpas.dc.demo</groupId>
 			<artifactId>swagger-jaxrs-client</artifactId>
 			<version>1.0.0</version>
+			<classifier>classes</classifier>
 		</dependency>
 
 		<!-- Sprinb Boot -->

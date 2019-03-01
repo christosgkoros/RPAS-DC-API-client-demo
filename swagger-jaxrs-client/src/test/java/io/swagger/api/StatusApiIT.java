@@ -52,7 +52,7 @@ import static org.junit.Assert.assertNotNull;
  *
  * API tests for StatusApi 
  */
-public class StatusApiTest {
+public class StatusApiIT {
 
 
     private StatusApi api;
