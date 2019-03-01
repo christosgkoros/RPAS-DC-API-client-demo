@@ -1,10 +1,9 @@
 package io.swagger.api.impl;
 
 import io.swagger.api.*;
-import io.swagger.model.AnnotationReport;
+import io.swagger.model.*;
+
 import java.io.File;
-import io.swagger.model.HttpError;
-import io.swagger.model.HttpSuccess;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -13,7 +12,6 @@ import java.util.Map;
 import javax.ws.rs.*;
 import javax.ws.rs.core.Response;
 
-import io.swagger.model.HttpSuccessAIS;
 import org.apache.cxf.jaxrs.model.wadl.Description;
 import org.apache.cxf.jaxrs.model.wadl.DocTarget;
 
@@ -34,11 +32,16 @@ public class ReportsApiServiceImpl implements ReportsApi {
      * For OP06/Lot2, in addition to sending continuous gas measurements (refer to /sensor/gasmeasurements), the provider shall send \&quot;Ship Emissions Reports\&quot; once per ship analyzed. This ship emissions report contains the sulphur percentage value in the fuel (%) and NOx emission (g/kWh). These consolidated values are calculated from the continuous measurements taken over the vessel plume. The reports shall be sent as soon as they are available during the mission. 
      *
      */
+
     public HttpSuccessAIS pushEmissionsReport(MultipartBody body) {
 
         return new HttpSuccessAIS().nbReceiveData(0).success(true);
     }
-    
+
+    public HttpSuccessAIS pushEmissionsReport(ShipEmissionsReport shipemissionsReport, Attachment pdfReportDetail) {
+        return new HttpSuccessAIS().nbReceiveData(0).success(true);
+    }
+
     /**
      * Push a new annotation report
      *

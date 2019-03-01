@@ -32,12 +32,14 @@ import org.apache.cxf.helpers.IOUtils;
 import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
 import org.apache.cxf.jaxrs.client.WebClient;
 import org.apache.cxf.jaxrs.ext.multipart.Attachment;
+import org.apache.cxf.jaxrs.ext.multipart.ContentDisposition;
 import org.apache.cxf.jaxrs.ext.multipart.MultipartBody;
 import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
@@ -64,7 +66,7 @@ public class ReportsApiIT {
     private ReportsApi api;
 
     private ObjectMapper objectMapper;
-    private static final String token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJ0b3BpY3MiOlsiZm9vdHByaW50X3ZpZGVvIiwiYWlzX3N0YXRpYyIsImdlb21ldHJ5X3ZpZGVvIiwic2Vuc29yIiwidGFyZ2V0IiwidmlkZW8iLCJhaXNfcG9zX3ZpZGVvIiwiZXBpcmJfdmlkZW8iLCJmbGlnaHRfcGxhbl92aWRlbyIsImZsaWdodHBhdGgiLCJiYW5kd2l0aCIsInBheWxvYWQiLCJzdWxwaHVyX3ZpZGVvIiwidGltZXN0YW1wIiwiZm9vdHByaW50Il0sIm1pc3Npb25faWQiOjc0NSwicGF0aCI6Ii9mdHBfZGF0YS9kYXRhL0RlcGxveW1lbnRfQUxUVVNfTU9ENi9NaXNzaW9uXzk5IiwiaWQiOjgyLCJleHAiOjE1NTE0MzY4NjEsInBvcnRzIjpbWyJFTyIsIjYwMzMiXSxbIklSIiwiNjAzNCJdXSwibG9naW4iOiJhbHR1c19sZ2NzXzEifQ.21T_DBYsFA7kJQWxC8LRawL3a_0GfgDww8OkVmdiP8zpzcuVX77wqqrT3L3VXK53ouhfzTNFJWcKDyS86gqOwg";
+    private static final String token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJ0b3BpY3MiOlsiZm9vdHByaW50X3ZpZGVvIiwiYWlzX3N0YXRpYyIsImdlb21ldHJ5X3ZpZGVvIiwic2Vuc29yIiwidGFyZ2V0IiwidmlkZW8iLCJhaXNfcG9zX3ZpZGVvIiwiZXBpcmJfdmlkZW8iLCJmbGlnaHRfcGxhbl92aWRlbyIsImZsaWdodHBhdGgiLCJiYW5kd2l0aCIsInBheWxvYWQiLCJzdWxwaHVyX3ZpZGVvIiwidGltZXN0YW1wIiwiZm9vdHByaW50Il0sIm1pc3Npb25faWQiOjc0NiwicGF0aCI6Ii9mdHBfZGF0YS9kYXRhL0RlcGxveW1lbnRfQUxUVVNfTU9ENi9NaXNzaW9uXzAwMCIsImlkIjo4MiwiZXhwIjoxNTUxNDgwNjQ1LCJwb3J0cyI6W1siRU8iLCI2MDMzIl0sWyJJUiIsIjYwMzQiXV0sImxvZ2luIjoiYWx0dXNfbGdjc18xIn0.oWP81ZIHD7Yi3upoEQkl3OVcpi5T3Bk9G9vr5bZkI4HtZPooHrIf3XQzZLVCOQ21FV3SoPMPb2SsYkdJ5PgibQ";
     @Before
     public void setup() {
         JacksonJsonProvider provider = new JacksonJsonProvider();
@@ -73,8 +75,8 @@ public class ReportsApiIT {
         //providers.add(multipartProvider);
         providers.add(provider);
         
-        api = JAXRSClientFactory.create("http://localhost:8080/rtapi/v0", ReportsApi.class, providers);
-        //api = JAXRSClientFactory.create("https://rpas-qo.cls.fr/rtapi/v0", ReportsApi.class, providers);
+        //api = JAXRSClientFactory.create("http://localhost:8080/rtapi/v0", ReportsApi.class, providers);
+        api = JAXRSClientFactory.create("https://rpas-qo.cls.fr/rtapi/v0", ReportsApi.class, providers);
         org.apache.cxf.jaxrs.client.Client client = WebClient.client(api);
         client.header("Authorization", "Bearer "+token);
 
@@ -119,14 +121,22 @@ public class ReportsApiIT {
                 );
         org.apache.cxf.jaxrs.ext.multipart.Attachment pdfReport = new Attachment("pdf_file","application/pdf",this.getClass().getResourceAsStream("/git-cheatsheet-EN-white.pdf"));
         List<Attachment> attachmentList = new LinkedList<>();
-        attachmentList.add(new Attachment("shipemissions_report", MediaType.APPLICATION_JSON, shipemissionsReport.toString()));
-        //attachmentList.add(pdfReport);
+        ContentDisposition cd2 = new ContentDisposition("attachment;filename=git-cheatsheet-EN-white.pdf");
+        attachmentList.add(new Attachment("shipemissions_report", MediaType.APPLICATION_JSON, objectMapper.writeValueAsString(shipemissionsReport)));
+        attachmentList.add(pdfReport);
         MultipartBody body = new MultipartBody(attachmentList, true);
         System.out.println(shipemissionsReport.toString());
         try {
-        HttpSuccessAIS response = api.pushEmissionsReport(body);
-            assertNotNull(response);
-            System.out.println(response.toString());
+
+            WebClient client = WebClient.create("https://rpas-qo.cls.fr/rtapi/v0/reports/shipemissions");
+            client.type("multipart/form-data");
+            ContentDisposition cd = new ContentDisposition("attachment;filename=git-cheatsheet-EN-white.pdf");
+            Response response = client.post(body);
+             //HttpSuccessAIS response = api.pushEmissionsReport(shipemissionsReport, pdfReport);
+            // HttpSuccessAIS response = api.pushEmissionsReport(body);
+            //assertNotNull(response);
+            System.out.println(IOUtils.toString((InputStream) response.getEntity(), StandardCharsets.UTF_8.name()));
+            //System.out.println(((HttpSuccessAIS) response.getEntity()).toString());
         } catch (
         WebApplicationException e) {
             String theString = IOUtils.toString((InputStream) e.getResponse().getEntity(), StandardCharsets.UTF_8.name());

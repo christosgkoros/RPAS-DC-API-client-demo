@@ -1,9 +1,8 @@
 package io.swagger.api;
 
-import io.swagger.model.AnnotationReport;
+import io.swagger.model.*;
+
 import java.io.File;
-import io.swagger.model.HttpError;
-import io.swagger.model.HttpSuccess;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -13,7 +12,6 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.MediaType;
 
-import io.swagger.model.HttpSuccessAIS;
 import org.apache.cxf.jaxrs.ext.multipart.*;
 
 import io.swagger.annotations.Api;
@@ -40,7 +38,7 @@ public interface ReportsApi  {
      */
     @POST
     @Path("/reports/shipemissions")
-    @Consumes({ "multipart/form-data" })
+    @Consumes({ "multipart/mixed" })
     @Produces({ "application/json" })
     @ApiOperation(value = "Push a new \"THETIS Ship Emissions Report\" (sulphur and NOx report)", tags={  })
     @ApiResponses(value = { 
@@ -48,7 +46,7 @@ public interface ReportsApi  {
         @ApiResponse(code = 400, message = "Invalid JSON message, detail in response JSON", response = HttpError.class),
         @ApiResponse(code = 401, message = "Authentication error"),
         @ApiResponse(code = 403, message = "Expired Token (valid for 24h)/ Finished Mission") })
-    //public HttpSuccess pushEmissionsReport(@Multipart(value = "shipemissions_report", type = MediaType.TEXT_PLAIN) String shipemissionsReport, @Multipart(value = "pdf_report", required = false) Attachment pdfReportDetail);
+    //public HttpSuccessAIS pushEmissionsReport(@Multipart(value = "shipemissions_report", type = MediaType.APPLICATION_JSON) ShipEmissionsReport shipemissionsReport, @Multipart(value = "pdf_report", type ="application/pdf", required = false) Attachment pdfReportDetail);
     public HttpSuccessAIS pushEmissionsReport(MultipartBody body);
 
     /**

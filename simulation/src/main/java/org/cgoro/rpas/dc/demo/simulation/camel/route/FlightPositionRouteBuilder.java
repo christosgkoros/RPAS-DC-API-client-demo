@@ -40,6 +40,7 @@ public class FlightPositionRouteBuilder extends SpringRouteBuilder {
                 .setHeader(CxfConstants.OPERATION_NAME, constant(FlightApi.methods.pushAircraftPosition.value))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_THROW_EXCEPTION_ON_FAILURE, constant(Boolean.FALSE))
-                .to("cxfrs:bean:flightEndpoint?synchronous=false");
+                .wireTap("cxfrs:bean:flightEndpoint?synchronous=false")
+                .log("postion pushed");
     }
 }

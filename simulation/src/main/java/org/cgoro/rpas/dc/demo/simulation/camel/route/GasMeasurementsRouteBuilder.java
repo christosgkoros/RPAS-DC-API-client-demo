@@ -49,7 +49,8 @@ public class GasMeasurementsRouteBuilder extends SpringRouteBuilder {
                 .setHeader(CxfConstants.OPERATION_NAME, constant(SensorsApi.methods.pushGasMeasurements.value))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_THROW_EXCEPTION_ON_FAILURE, constant(Boolean.FALSE))
-                .to("cxfrs:bean:sensorsEndpoint?loggingFeatureEnabled=true&synchronous=false");
+                .wireTap("cxfrs:bean:sensorsEndpoint?loggingFeatureEnabled=true&synchronous=false")
+                .log("gasm pushed");
 
         from("direct://end")
                 .setBody(constant("${camelContext.stop()}"))
