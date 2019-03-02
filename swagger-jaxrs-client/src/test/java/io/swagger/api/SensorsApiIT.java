@@ -44,6 +44,7 @@ import javax.ws.rs.core.MediaType;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -64,8 +65,7 @@ public class SensorsApiIT {
 
     private ObjectMapper objectMapper;
 
-    private static final String token = "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJwb3J0cyI6W1siSVIiLCI2MDM0Il0sWyJFTyIsIjYwMzMiXV0sImV4cCI6MTU1MDY2MDY0MiwicGF0aCI6Ii9mdHBfZGF0YS9kYXRhL0RlcGxveW1lbnRfQUxUVVNfTU9ENi9NaXNzaW9uXzEyMzQ1IiwidG9waWNzIjpbImFpc19wb3NfdmlkZW8iLCJmb290cHJpbnQiLCJzdWxwaHVyX3ZpZGVvIiwiYWlzX3N0YXRpYyIsImZsaWdodHBhdGgiLCJiYW5kd2l0aCIsInBheWxvYWQiLCJmbGlnaHRfcGxhbl92aWRlbyIsInRpbWVzdGFtcCIsImZvb3RwcmludF92aWRlbyIsInRhcmdldCIsInNlbnNvciIsImdlb21ldHJ5X3ZpZGVvIiwidmlkZW8iLCJlcGlyYl92aWRlbyJdLCJpZCI6ODIsImxvZ2luIjoiYWx0dXNfbGdjc18xIiwibWlzc2lvbl9pZCI6NjkyfQ.JNp2MaFjdUgoYBiPNjgWix72smFRzryZrGi7a42nQ5bCQh_1TsL_UyG2UxKuRvbLjYd9bVYZ7IZHXxdB5CxxKg";
-
+    private static final String token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJ0b3BpY3MiOlsiZm9vdHByaW50X3ZpZGVvIiwiYWlzX3N0YXRpYyIsImdlb21ldHJ5X3ZpZGVvIiwic2Vuc29yIiwidGFyZ2V0IiwidmlkZW8iLCJhaXNfcG9zX3ZpZGVvIiwiZXBpcmJfdmlkZW8iLCJmbGlnaHRfcGxhbl92aWRlbyIsImZsaWdodHBhdGgiLCJiYW5kd2l0aCIsInBheWxvYWQiLCJzdWxwaHVyX3ZpZGVvIiwidGltZXN0YW1wIiwiZm9vdHByaW50Il0sIm1pc3Npb25faWQiOjc1MywicGF0aCI6Ii9mdHBfZGF0YS9kYXRhL0RlcGxveW1lbnRfQUxUVVNfTU9ENi9NaXNzaW9uXzIwMCIsImlkIjo4MiwiZXhwIjoxNTUxNTU4MDQwLCJwb3J0cyI6W1siRU8iLCI2MDMzIl0sWyJJUiIsIjYwMzQiXV0sImxvZ2luIjoiYWx0dXNfbGdjc18xIn0.cIVhSnTj8HelovoD00k0vhAOmifCzBkcTG3O2aMviQdzd7bkLu2dtV4ogBmpjFflbaN51TMPxS337zvy4Dcrlg";
 
     @Before
     public void setup() {
@@ -93,9 +93,11 @@ public class SensorsApiIT {
      */
     @Test
     public void pushAISTest() {
-        String aisMessages = "message";
-        HttpSuccessAIS response = api.pushAIS(aisMessages);
-        System.out.println(response.toString());
+        String aisMessages = "\\c:%s*51\\!AIVDO,1,1,,A,17PaewhP2faqnfecoe1R>ijt0000,0*53";
+        //aisMessages = "message";
+        System.out.println(String.format(aisMessages, String.valueOf(Instant.now().getEpochSecond())));
+        HttpSuccessAIS response = api.pushAIS(String.format(aisMessages, String.valueOf(Instant.now().getEpochSecond())));
+        System.out.println(String.format(aisMessages, String.valueOf(Instant.now().getEpochSecond())));
         assertNotNull(response);
 
         

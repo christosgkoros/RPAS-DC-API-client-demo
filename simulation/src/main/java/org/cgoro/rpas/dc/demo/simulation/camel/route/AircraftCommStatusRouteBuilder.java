@@ -15,6 +15,7 @@ public class AircraftCommStatusRouteBuilder extends SpringRouteBuilder {
 
         from("quartz://aircraftCommStatusPoller?cron=" + AIRCRAFT_COMM_STATUS_CRON)
                 .startupOrder(5)
+                .routeId("aicraftComm")
                 .to("aircraftCommStatusTransformProcessor")
                 .setHeader(CxfConstants.OPERATION_NAME, constant(StatusApi.methods.pushAircraftComm.value))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))

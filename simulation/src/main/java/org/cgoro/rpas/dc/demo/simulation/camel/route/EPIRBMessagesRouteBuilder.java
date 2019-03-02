@@ -16,6 +16,7 @@ public class EPIRBMessagesRouteBuilder extends SpringRouteBuilder {
     public void configure() throws Exception {
 
         from("quartz://epirbMessagesPoller?cron=" + epirbMessagesCron)
+                .routeId("epirRBMessages")
                 .to("EPIRBMessageTransformProcessor")
                 .setHeader(CxfConstants.OPERATION_NAME, constant(SensorsApi.methods.pushEPIRB.value))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))

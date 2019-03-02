@@ -29,6 +29,7 @@ public class FlightPlanRouteBuilder extends SpringRouteBuilder {
         from("file:" + missionsFolder + "/" + missionId + "?fileName=" + Constants.AISDATA + ".csv&noop=true")
                 //flight plan declare first
                 .startupOrder(1)
+                .routeId("flightPlan")
                 .unmarshal(bindy)
                 .to("flightPlanTransformProcessor")
                 .process(exchange -> {

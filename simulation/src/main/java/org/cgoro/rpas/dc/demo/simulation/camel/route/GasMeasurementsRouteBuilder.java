@@ -29,7 +29,8 @@ public class GasMeasurementsRouteBuilder extends SpringRouteBuilder {
 
         from("file:" + missionsFolder + "/" + missionId + "?fileName=" + Constants.MEASUREMENTS + ".csv&noop=true&idempotent=false")
                 //start polling the measurements and syncing
-                .startupOrder(3)
+                .routeId("streamMeasurements")
+                .startupOrder(2)
                 .onCompletion()
                     .to("direct://end")
                     .end()
@@ -45,14 +46,16 @@ public class GasMeasurementsRouteBuilder extends SpringRouteBuilder {
                 .to("direct://flightPosition", "direct://measurement");
 
         from("direct://measurement")
+                .routeId("pollGasMeasurements")
                 .to("gasMeasurementTransformProcessor")
                 .setHeader(CxfConstants.OPERATION_NAME, constant(SensorsApi.methods.pushGasMeasurements.value))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_THROW_EXCEPTION_ON_FAILURE, constant(Boolean.FALSE))
                 .wireTap("cxfrs:bean:sensorsEndpoint?loggingFeatureEnabled=true&synchronous=false")
-                .log("gasm pushed");
+                .log("measurement ${header.correlationId}");
 
         from("direct://end")
+                .routeId("end")
                 .setBody(constant("${camelContext.stop()}"))
                 .to("controlbus:language:simple?async=true");
     }

@@ -66,7 +66,7 @@ public class ReportsApiIT {
     private ReportsApi api;
 
     private ObjectMapper objectMapper;
-    private static final String token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJ0b3BpY3MiOlsiZm9vdHByaW50X3ZpZGVvIiwiYWlzX3N0YXRpYyIsImdlb21ldHJ5X3ZpZGVvIiwic2Vuc29yIiwidGFyZ2V0IiwidmlkZW8iLCJhaXNfcG9zX3ZpZGVvIiwiZXBpcmJfdmlkZW8iLCJmbGlnaHRfcGxhbl92aWRlbyIsImZsaWdodHBhdGgiLCJiYW5kd2l0aCIsInBheWxvYWQiLCJzdWxwaHVyX3ZpZGVvIiwidGltZXN0YW1wIiwiZm9vdHByaW50Il0sIm1pc3Npb25faWQiOjc0NiwicGF0aCI6Ii9mdHBfZGF0YS9kYXRhL0RlcGxveW1lbnRfQUxUVVNfTU9ENi9NaXNzaW9uXzAwMCIsImlkIjo4MiwiZXhwIjoxNTUxNDgwNjQ1LCJwb3J0cyI6W1siRU8iLCI2MDMzIl0sWyJJUiIsIjYwMzQiXV0sImxvZ2luIjoiYWx0dXNfbGdjc18xIn0.oWP81ZIHD7Yi3upoEQkl3OVcpi5T3Bk9G9vr5bZkI4HtZPooHrIf3XQzZLVCOQ21FV3SoPMPb2SsYkdJ5PgibQ";
+    private static final String token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJ0b3BpY3MiOlsiZm9vdHByaW50X3ZpZGVvIiwiYWlzX3N0YXRpYyIsImdlb21ldHJ5X3ZpZGVvIiwic2Vuc29yIiwidGFyZ2V0IiwidmlkZW8iLCJhaXNfcG9zX3ZpZGVvIiwiZXBpcmJfdmlkZW8iLCJmbGlnaHRfcGxhbl92aWRlbyIsImZsaWdodHBhdGgiLCJiYW5kd2l0aCIsInBheWxvYWQiLCJzdWxwaHVyX3ZpZGVvIiwidGltZXN0YW1wIiwiZm9vdHByaW50Il0sIm1pc3Npb25faWQiOjc1MywicGF0aCI6Ii9mdHBfZGF0YS9kYXRhL0RlcGxveW1lbnRfQUxUVVNfTU9ENi9NaXNzaW9uXzIwMCIsImlkIjo4MiwiZXhwIjoxNTUxNTU4MDQwLCJwb3J0cyI6W1siRU8iLCI2MDMzIl0sWyJJUiIsIjYwMzQiXV0sImxvZ2luIjoiYWx0dXNfbGdjc18xIn0.cIVhSnTj8HelovoD00k0vhAOmifCzBkcTG3O2aMviQdzd7bkLu2dtV4ogBmpjFflbaN51TMPxS337zvy4Dcrlg";
     @Before
     public void setup() {
         JacksonJsonProvider provider = new JacksonJsonProvider();
@@ -75,8 +75,8 @@ public class ReportsApiIT {
         //providers.add(multipartProvider);
         providers.add(provider);
         
-        //api = JAXRSClientFactory.create("http://localhost:8080/rtapi/v0", ReportsApi.class, providers);
-        api = JAXRSClientFactory.create("https://rpas-qo.cls.fr/rtapi/v0", ReportsApi.class, providers);
+        api = JAXRSClientFactory.create("http://localhost:8080/rtapi/v0", ReportsApi.class, providers);
+        //api = JAXRSClientFactory.create("https://rpas-qo.cls.fr/rtapi/v0", ReportsApi.class, providers);
         org.apache.cxf.jaxrs.client.Client client = WebClient.client(api);
         client.header("Authorization", "Bearer "+token);
 
@@ -108,11 +108,11 @@ public class ReportsApiIT {
                 .sulphurMeasurementUncertainty(0.2f)
                 .sulphurPercentage(0.12f)
                 .vesselInformation(new ShipEmissionsReportVesselInformation()
-                    .callsign("callsign")
+                    .callsign("A8XZ3")
                     .flag("GR")
-                    .imo(1)
-                    .mmsi(2)
-                    .name("F/B HELLENIC SPIRIT")
+                    .imo(9127007)
+                    .mmsi(636015001)
+                    .name("Test Ship")
                 ).gasMeasurements(new ShipEmissionsReportGasMeasurements()
                     .co2(new ConcentrationDesc().value(BigDecimal.valueOf(674.651037692)).accuracy(BigDecimal.valueOf(0.2)))
                     .NO(new ConcentrationDesc().value(BigDecimal.valueOf(0.00598535623765)).accuracy(BigDecimal.valueOf(0.2)))
@@ -128,14 +128,14 @@ public class ReportsApiIT {
         System.out.println(shipemissionsReport.toString());
         try {
 
-            WebClient client = WebClient.create("https://rpas-qo.cls.fr/rtapi/v0/reports/shipemissions");
-            client.type("multipart/form-data");
+            //WebClient client = WebClient.create("https://rpas-qo.cls.fr/rtapi/v0/reports/shipemissions");
+            //client.type("multipart/form-data");
             ContentDisposition cd = new ContentDisposition("attachment;filename=git-cheatsheet-EN-white.pdf");
-            Response response = client.post(body);
+            //Response response = client.post(body);
              //HttpSuccessAIS response = api.pushEmissionsReport(shipemissionsReport, pdfReport);
-            // HttpSuccessAIS response = api.pushEmissionsReport(body);
+            HttpSuccessAIS response = api.pushEmissionsReport(body);
             //assertNotNull(response);
-            System.out.println(IOUtils.toString((InputStream) response.getEntity(), StandardCharsets.UTF_8.name()));
+            //System.out.println(IOUtils.toString((InputStream) response.getEntity(), StandardCharsets.UTF_8.name()));
             //System.out.println(((HttpSuccessAIS) response.getEntity()).toString());
         } catch (
         WebApplicationException e) {
