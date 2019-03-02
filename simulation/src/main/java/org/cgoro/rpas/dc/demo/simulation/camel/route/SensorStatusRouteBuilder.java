@@ -8,14 +8,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class SensorStatusRouteBuilder extends SpringRouteBuilder {
 
-    private static final String SENSOR_STATUS_CRON = "1 * * * * ? *";
+    private static final String SENSOR_STATUS_INTERVAL = "1m";
 
     @Override
     public void configure() throws Exception {
 
-        from("quartz://sensorStatusPoller?cron=" + SENSOR_STATUS_CRON)
+        from("timer://"+ Routes.SENSOR_STATUS +"?fixedRate=true&period=" + SENSOR_STATUS_INTERVAL)
                 .startupOrder(4)
-                .routeId("sensorStatus")
+                .routeId(Routes.SENSOR_STATUS)
                 .to("sensorStatusTransformProcessor")
                 .setHeader(CxfConstants.OPERATION_NAME, constant(SensorsApi.methods.pushStatus.value))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))

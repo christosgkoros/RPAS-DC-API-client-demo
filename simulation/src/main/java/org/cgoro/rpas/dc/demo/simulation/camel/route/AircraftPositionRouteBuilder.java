@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
-public class FlightPositionRouteBuilder extends SpringRouteBuilder {
+public class AircraftPositionRouteBuilder extends SpringRouteBuilder {
 
     @Autowired
     FlightPlanBean flightPlanBean;
@@ -20,24 +20,8 @@ public class FlightPositionRouteBuilder extends SpringRouteBuilder {
     @Override
     public void configure() throws Exception {
 
-        //from("quartz://flightPositionPoller?cron=* * * * * ? *")
-        from("direct://flightPosition")
-                //flight position poller setup
-                .routeId("flightPosition")
-                .startupOrder(3)
-                .process(exchange -> {
-                    if (flightPlanBean.isInitialized()) {
-                        exchange.getOut().setHeader("flightPlanBeanIsInitialized", Boolean.TRUE);
-                    }
-                })
-                .choice()
-                    .when(header("flightPlanBeanIsInitialized").isEqualTo(Boolean.TRUE))
-                    .to("direct://pollPosition")
-                .otherwise()
-                    .log("Flight plan not initialized");
-
-        from("direct://pollPosition")
-                .routeId("pollPosition")
+        from("direct://"+ Routes.AIRCRAFT_POSITION)
+                .routeId(Routes.AIRCRAFT_POSITION)
                 .to("aircraftPositionTransformProcessor")
                 .setHeader(CxfConstants.OPERATION_NAME, constant(FlightApi.methods.pushAircraftPosition.value))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))

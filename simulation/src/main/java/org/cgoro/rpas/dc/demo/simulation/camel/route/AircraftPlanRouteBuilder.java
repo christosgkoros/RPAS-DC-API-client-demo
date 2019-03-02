@@ -14,7 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
-public class FlightPlanRouteBuilder extends SpringRouteBuilder {
+public class AircraftPlanRouteBuilder extends SpringRouteBuilder {
 
     @Value(value = "${mission.id}")
     private String missionId;
@@ -29,7 +29,7 @@ public class FlightPlanRouteBuilder extends SpringRouteBuilder {
         from("file:" + missionsFolder + "/" + missionId + "?fileName=" + Constants.AISDATA + ".csv&noop=true")
                 //flight plan declare first
                 .startupOrder(1)
-                .routeId("flightPlan")
+                .routeId(Routes.FLIGHT_PLAN)
                 .unmarshal(bindy)
                 .to("flightPlanTransformProcessor")
                 .process(exchange -> {

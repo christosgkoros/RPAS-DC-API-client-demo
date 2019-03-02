@@ -10,13 +10,13 @@ import org.springframework.stereotype.Component;
 public class EPIRBMessagesRouteBuilder extends SpringRouteBuilder {
 
     @Value(value = "${mission.epirb.messages.emission.cron}")
-    private String epirbMessagesCron;
+    private String epirbMessagesInterval;
 
     @Override
     public void configure() throws Exception {
 
-        from("quartz://epirbMessagesPoller?cron=" + epirbMessagesCron)
-                .routeId("epirRBMessages")
+        from("timer://"+ Routes.EPIRB_MESSAGE+"?fixedRate=true&delay=" + epirbMessagesInterval + "&period=" + epirbMessagesInterval)
+                .routeId(Routes.EPIRB_MESSAGE)
                 .to("EPIRBMessageTransformProcessor")
                 .setHeader(CxfConstants.OPERATION_NAME, constant(SensorsApi.methods.pushEPIRB.value))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))

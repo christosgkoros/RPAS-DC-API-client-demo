@@ -14,13 +14,13 @@ public class AnnotationReportRouteBuilder extends SpringRouteBuilder {
 
 
     @Value(value = "${mission.report.annotations.emission.cron}")
-    private String reportAnnotationCron;
+    private String reportAnnotationInterval;
 
     @Override
     public void configure() throws Exception {
 
-        from("quartz://reportAnnotationPoller?cron=" + reportAnnotationCron)
-                .routeId("reportAnnotations")
+        from("timer://" + Routes.ANNOTATION_REPORT + "?fixedRate=true&delay=" + reportAnnotationInterval +"&period=" + reportAnnotationInterval)
+                .routeId(Routes.ANNOTATION_REPORT)
                 .process(AnnotationReportRouteBuilder::transform)
                 .setHeader(CxfConstants.OPERATION_NAME, constant(ReportsApi.methods.reportsAnnotationPost.value))
                 .setHeader(CxfConstants.CAMEL_CXF_RS_USING_HTTP_API, constant(Boolean.FALSE))

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class AircraftAutonomyStatusRouteBuilder extends SpringRouteBuilder {
 
-    private static final String AIRCRAFT_AUTONOMY_STATUS_CRON = "20 * * * * ? *";
+    private static final String AIRCRAFT_AUTONOMY_STATUS_INTERVAL = "1m";
 
     @Autowired
     FlightPositionBean flightPositionBean;
@@ -20,9 +20,9 @@ public class AircraftAutonomyStatusRouteBuilder extends SpringRouteBuilder {
     @Override
     public void configure() throws Exception {
 
-        from("quartz://aircraftAutonomyStatusPoller?cron=" + AIRCRAFT_AUTONOMY_STATUS_CRON)
+        from("timer://" + Routes.AIRCRAFT_AUTONOMY + "?fixedRate=true&delay=10s&period="+ AIRCRAFT_AUTONOMY_STATUS_INTERVAL)
                 .startupOrder(6)
-                .routeId("aicrcaftAutonomy")
+                .routeId(Routes.AIRCRAFT_AUTONOMY)
                 .process(this::updateAutonomyStatus)
                 .to("aircraftAutonomyStatusTransformProcessor")
                 .setHeader(CxfConstants.OPERATION_NAME, constant(StatusApi.methods.pushAircraftAutonomy.value))
