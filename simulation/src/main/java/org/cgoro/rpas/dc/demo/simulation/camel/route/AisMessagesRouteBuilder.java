@@ -18,6 +18,8 @@ public class AisMessagesRouteBuilder extends SpringRouteBuilder {
     private String missionsFolder;
     @Value(value = "${mission.ais.messages.emission.cron}")
     private String aisMessagesInterval;
+    @Value(value = "${mission.autostart}")
+    private boolean missionAutoStartup;
 
     @Override
     public void configure() throws Exception {
@@ -29,6 +31,7 @@ public class AisMessagesRouteBuilder extends SpringRouteBuilder {
         //            exchange.getOut().setBody(ais.getMessage());
         //         })
         from("timer://" + Routes.AIS_MESSAGE + "?fixedRate=true&delay=" + aisMessagesInterval +"&period=" + aisMessagesInterval)
+                .autoStartup(missionAutoStartup)
                 .routeId(Routes.AIS_MESSAGE)
                 .process(exchange -> exchange.getOut().setBody(String.format(Constants.AIS_MESSAGE_PAYLOAD, String.valueOf(Instant.now().getEpochSecond()))))
                 .setHeader(CxfConstants.OPERATION_NAME, constant(SensorsApi.methods.pushAIS))

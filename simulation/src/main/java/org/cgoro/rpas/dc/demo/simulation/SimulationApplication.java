@@ -16,10 +16,5 @@ public class SimulationApplication {
 	//TODO: get sync via telemetry data and not measurements
 	//TODO: split integration routes from ingestion routes to different modules
 	//TODO: unit testing
-	//rest camel instead of mvc
-	//remove cxf rs starter
-	//mapstruct csv and dtos
-	//camel.springboot.mainruncontroller
-	//
 }
 

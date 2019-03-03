@@ -63,6 +63,17 @@ public class ApiConfiguration {
         return api;
     }
 
+    @Bean(value = "configEndpoint")
+    public AbstractJAXRSFactoryBean configEndpoint() {
+        CxfRsEndpoint endpoint = new CxfRsEndpoint();
+        endpoint.setEndpointUriIfNotSpecified("configEndpoint");
+        JAXRSClientFactoryBean factoryBean = endpoint.createJAXRSClientFactoryBean(baseAddress);
+        factoryBean.setServiceClass(ConfigApi.class);
+        factoryBean.setProviders(providers);
+        factoryBean.setHeaders(headers);
+        return factoryBean;
+    }
+
     @Bean(value = "flightEndpoint")
     public AbstractJAXRSFactoryBean flightEndpoint() {
         CxfRsEndpoint endpoint = new CxfRsEndpoint();

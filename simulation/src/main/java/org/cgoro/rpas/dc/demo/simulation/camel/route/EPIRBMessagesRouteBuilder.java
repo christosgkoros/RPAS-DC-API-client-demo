@@ -11,11 +11,14 @@ public class EPIRBMessagesRouteBuilder extends SpringRouteBuilder {
 
     @Value(value = "${mission.epirb.messages.emission.cron}")
     private String epirbMessagesInterval;
+    @Value(value = "${mission.autostart}")
+    private boolean missionAutoStartup;
 
     @Override
     public void configure() throws Exception {
 
         from("timer://"+ Routes.EPIRB_MESSAGE+"?fixedRate=true&delay=" + epirbMessagesInterval + "&period=" + epirbMessagesInterval)
+                .autoStartup(missionAutoStartup)
                 .routeId(Routes.EPIRB_MESSAGE)
                 .to("EPIRBMessageTransformProcessor")
                 .setHeader(CxfConstants.OPERATION_NAME, constant(SensorsApi.methods.pushEPIRB.value))

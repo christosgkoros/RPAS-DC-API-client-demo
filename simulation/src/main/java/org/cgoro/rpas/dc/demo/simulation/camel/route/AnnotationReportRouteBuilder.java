@@ -15,11 +15,14 @@ public class AnnotationReportRouteBuilder extends SpringRouteBuilder {
 
     @Value(value = "${mission.report.annotations.emission.cron}")
     private String reportAnnotationInterval;
+    @Value(value = "${mission.autostart}")
+    private boolean missionAutoStartup;
 
     @Override
     public void configure() throws Exception {
 
         from("timer://" + Routes.ANNOTATION_REPORT + "?fixedRate=true&delay=" + reportAnnotationInterval +"&period=" + reportAnnotationInterval)
+                .autoStartup(missionAutoStartup)
                 .routeId(Routes.ANNOTATION_REPORT)
                 .process(AnnotationReportRouteBuilder::transform)
                 .setHeader(CxfConstants.OPERATION_NAME, constant(ReportsApi.methods.reportsAnnotationPost.value))

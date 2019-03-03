@@ -16,11 +16,14 @@ public class StreamMeasurementsRouteBuilder extends SpringRouteBuilder {
     private String missionId;
     @Value(value = "${mission.folder}")
     private String missionsFolder;
+    @Value(value = "${mission.autostart}")
+    private boolean missionAutoStartup;
 
     public void configure() {
         DataFormat bindy = new BindyCsvDataFormat(Measurement.class);
 
         from("file:" + missionsFolder + "/" + missionId + "?fileName=" + Constants.MEASUREMENTS + ".csv&noop=true&idempotent=false")
+                .autoStartup(missionAutoStartup)
                 //start polling the measurements and syncing
                 .routeId(Routes.STREAM_MEASUREMENTS)
                 .startupOrder(2)
