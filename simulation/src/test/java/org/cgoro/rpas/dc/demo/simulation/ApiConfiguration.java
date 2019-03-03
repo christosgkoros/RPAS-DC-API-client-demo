@@ -24,6 +24,11 @@ public class ApiConfiguration {
         return new ConfigApiServiceImpl();
     }
 
+    @Bean(value = "configEndpoint")
+    public AbstractJAXRSFactoryBean configEndpoint() {
+        return new JAXRSClientFactoryBean();
+    }
+
     @Bean(value = "flightEndpoint")
     public AbstractJAXRSFactoryBean flightEndpoint() {
         return new JAXRSClientFactoryBean();
