@@ -41,7 +41,7 @@
         <version>9.4.11.v20180605</version>
         <configuration>
           <httpConnector>
-            <port>8080</port>
+            <port>6060</port>
           </httpConnector>
           <stopKey>quit</stopKey>
           <stopPort>9000</stopPort>

@@ -69,7 +69,7 @@ public class ConfigApiIT {
         providers.add(provider);
         providers.add(formEncodingProvider);
 
-        api = JAXRSClientFactory.create("http://localhost:8080/rtapi/v0", ConfigApi.class, providers);
+        api = JAXRSClientFactory.create("http://localhost:6060/rtapi/v0", ConfigApi.class, providers);
         //api = JAXRSClientFactory.create("https://rpas-qo.cls.fr/rtapi/v0", ConfigApi.class, providers);
         org.apache.cxf.jaxrs.client.Client client = WebClient.client(api);
         client.header("Authorization", "Bearer "+token);
